@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LicenseCard — license cards for digital products</title>
+<meta name="description" content="Generate a plain-English license card (EULA) for your Notion template, Figma kit, prompt pack or code template. Platform conflict guard, ready-to-paste Markdown and HTML, print to PDF. Runs entirely in your browser.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1017'/%3E%3Cpath d='M16 6l8 3.4v6.6c0 4.9-3.3 8.4-8 10-4.7-1.6-8-5.1-8-10V9.4L16 6z' fill='none' stroke='%237CF5C4' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   LicenseCard v1.0 — single file, no network, no build step.
+   ============================================================ */
+:root{
+  --bg:#070A0E;
+  --bg-glow:rgba(124,245,196,.10);
+  --panel:#0E141B;
+  --panel-2:#121A23;
+  --line:#1D2732;
+  --line-2:#2A3844;
+  --ink:#E9EFF5;
+  --ink-2:#A9B6C4;
+  --ink-3:#6F7E8B;
+  --accent:#7CF5C4;
+  --accent-dim:#2C6E55;
+  --accent-ink:#052018;
+  --blocker:#FF7070;
+  --blocker-bg:rgba(255,112,112,.10);
+  --caution:#FFBE5C;
+  --caution-bg:rgba(255,190,92,.10);
+  --info:#7FAEFF;
+  --info-bg:rgba(127,174,255,.09);
+  --ok:#7CF5C4;
+  --paper:#FBFAF6;
+  --paper-2:#F2EFE7;
+  --paper-line:#E2DDD1;
+  --p-ink:#16181C;
+  --p-ink-2:#4C525A;
+  --p-ink-3:#7B8189;
+  --r:16px;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,Cambria,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(900px 420px at 12% -8%, var(--bg-glow), transparent 70%),
+    radial-gradient(700px 420px at 92% 0%, rgba(127,174,255,.07), transparent 72%);
+}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.015em;line-height:1.2}
+p{margin:0}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:0 0 8px 0;z-index:99}
+.skip:focus{left:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- top bar ---------- */
+.appbar{
+  position:sticky; top:0; z-index:40;
+  background:rgba(7,10,14,.82);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.bar{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,#12241D,#0C1218);border:1px solid #244436}
+.mark svg{display:block}
+.brandname{font-weight:700;letter-spacing:-.02em;font-size:16px}
+.ver{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line-2);border-radius:999px;padding:4px 7px}
+.bar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.offline{display:none;align-items:center;gap:6px;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);opacity:.85}
+.offline i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(124,245,196,.14)}
+@media(min-width:820px){.offline{display:inline-flex}}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border-radius:10px;border:1px solid var(--line-2);
+  background:var(--panel-2);color:var(--ink);
+  padding:9px 13px;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background .16s,border-color .16s,transform .06s;
+  white-space:nowrap;
+}
+.btn:hover{background:#182230;border-color:#33424F}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#8CFACD,#5FE3B2);color:var(--accent-ink);border-color:#8CFACD}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent}
+.btn.small{padding:7px 10px;font-size:12.5px;border-radius:9px}
+.btn svg{flex:none}
+.hide-sm{display:inline}
+.show-sm{display:none}
+@media(max-width:560px){.hide-sm{display:none}.show-sm{display:inline}}
+
+/* ---------- hero ---------- */
+.hero{padding-top:44px;padding-bottom:22px}
+.hero h1{font-size:clamp(27px,3.6vw,41px);letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+.lede{margin-top:12px;color:var(--ink-2);font-size:16px;max-width:78ch}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.trust li{font:600 11.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:rgba(255,255,255,.02)}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);position:relative;z-index:1}
+
+/* ---------- guard ---------- */
+.guardwrap{padding-top:6px}
+.guard{padding:16px 18px;border-left:3px solid var(--line-2)}
+.guard[data-level="blocker"]{border-left-color:var(--blocker);background:linear-gradient(90deg,var(--blocker-bg),var(--panel) 40%)}
+.guard[data-level="caution"]{border-left-color:var(--caution);background:linear-gradient(90deg,var(--caution-bg),var(--panel) 40%)}
+.guard[data-level="info"]{border-left-color:var(--info);background:linear-gradient(90deg,var(--info-bg),var(--panel) 40%)}
+.guard[data-level="ok"]{border-left-color:var(--accent);background:linear-gradient(90deg,rgba(124,245,196,.07),var(--panel) 42%)}
+.guard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.guard-shield{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#0B1218;border:1px solid var(--line-2);flex:none}
+.guard[data-level="blocker"] .guard-shield{border-color:rgba(255,112,112,.5)}
+.guard[data-level="caution"] .guard-shield{border-color:rgba(255,190,92,.45)}
+.guard[data-level="ok"] .guard-shield{border-color:rgba(124,245,196,.4)}
+.guard h2{font-size:15px;letter-spacing:-.01em}
+.guard-sub{font-size:12.8px;color:var(--ink-2);margin-top:2px}
+.counts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.count{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;font:700 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;border:1px solid}
+.count.b{color:var(--blocker);border-color:rgba(255,112,112,.4);background:rgba(255,112,112,.09)}
+.count.c{color:var(--caution);border-color:rgba(255,190,92,.38);background:rgba(255,190,92,.08)}
+.count.i{color:var(--info);border-color:rgba(127,174,255,.34);background:rgba(127,174,255,.08)}
+.count.o{color:var(--accent);border-color:rgba(124,245,196,.4);background:rgba(124,245,196,.08)}
+.issues{display:grid;gap:8px;margin-top:14px}
+.issue{
+  display:grid;grid-template-columns:auto 1fr;gap:10px 12px;
+  background:rgba(255,255,255,.022);border:1px solid var(--line);border-radius:12px;padding:12px 13px;
+}
+.issue .tag{align-self:start;font:700 10px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:5px 7px;border-radius:6px;border:1px solid;white-space:nowrap}
+.issue.b .tag{color:var(--blocker);border-color:rgba(255,112,112,.42);background:rgba(255,112,112,.1)}
+.issue.c .tag{color:var(--caution);border-color:rgba(255,190,92,.4);background:rgba(255,190,92,.09)}
+.issue.i .tag{color:var(--info);border-color:rgba(127,174,255,.36);background:rgba(127,174,255,.09)}
+.issue-t{font-weight:650;font-size:13.5px;letter-spacing:-.005em;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.issue-t .plat{font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line-2);border-radius:5px;padding:3px 6px}
+.issue p{font-size:12.9px;color:var(--ink-2);margin-top:4px}
+.issue .fix{font-size:12.9px;color:var(--ink);margin-top:6px}
+.issue .fix b{color:var(--accent);font-weight:650}
+.issue .src{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:7px;font:500 11px/1.4 var(--mono);color:var(--ink-3);letter-spacing:.01em}
+.issue .src a{color:var(--ink-2);text-decoration:none;border-bottom:1px dotted var(--line-2)}
+.issue .src a:hover{color:var(--accent);border-color:var(--accent)}
+.guard-foot{margin-top:12px;font-size:11.5px;color:var(--ink-3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.guard-foot .dot{opacity:.5}
+.guard-foot a{color:var(--ink-3);text-decoration:none;border-bottom:1px dotted var(--line-2)}
+.guard-foot a:hover{color:var(--accent)}
+.allclear{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.allclear svg{flex:none;margin-top:2px}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;padding-top:18px;padding-bottom:40px}
+@media(min-width:1000px){
+  .grid{grid-template-columns:minmax(340px,404px) minmax(0,1fr);gap:24px}
+  .builder{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;scrollbar-width:thin}
+}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ---------- builder ---------- */
+.builder{padding:0 0 8px}
+.bsec{padding:16px 18px;border-bottom:1px solid var(--line)}
+.bsec:last-of-type{border-bottom:0}
+.stepline{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.stepnum{display:grid;place-items:center;width:21px;height:21px;border-radius:7px;background:#101A22;border:1px solid var(--line-2);font:700 11px/1 var(--mono);color:var(--ink-2);flex:none}
+.bsec h3{font-size:13px;letter-spacing:.01em}
+.bsec .hint{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 14px}
+.preset{
+  display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px dashed var(--line-2);
+  background:transparent;color:var(--ink-2);padding:6px 10px;font-size:11.8px;font-weight:550;cursor:pointer;
+  transition:.15s;
+}
+.preset:hover{border-style:solid;border-color:var(--accent-dim);color:var(--ink);background:rgba(124,245,196,.05)}
+.preset .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7}
+.fields{display:grid;grid-template-columns:1fr;gap:9px}
+.fields.two{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.fields.two{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field > .lbl{font:600 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],select,textarea{
+  width:100%;background:#0A1017;border:1px solid var(--line-2);border-radius:9px;
+  color:var(--ink);padding:9px 10px;font:500 13.5px/1.35 var(--sans);
+  transition:border-color .14s,box-shadow .14s;appearance:none;
+}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236F7E8B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-dim);box-shadow:0 0 0 3px rgba(124,245,196,.12);outline:none}
+input::placeholder{color:#4E5B66}
+input[type=date]{color-scheme:dark}
+
+/* tier cards */
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(max-width:420px){.tiers{grid-template-columns:1fr}}
+.tier{
+  position:relative;display:flex;flex-direction:column;gap:3px;cursor:pointer;
+  border:1px solid var(--line-2);border-radius:11px;padding:10px 11px;background:#0A1017;
+  transition:.14s;
+}
+.tier:hover{border-color:#354653}
+.tier input{position:absolute;opacity:0;pointer-events:none}
+.tier .tname{font-weight:650;font-size:13px;display:flex;align-items:center;gap:6px}
+.tier .tname .rec{font:700 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);border-radius:4px;padding:3px 4px}
+.tier .tdesc{font-size:11.6px;color:var(--ink-3);line-height:1.4}
+.tier:has(input:checked){border-color:var(--accent);background:rgba(124,245,196,.07);box-shadow:0 0 0 1px rgba(124,245,196,.35) inset}
+.tier.on{border-color:var(--accent);background:rgba(124,245,196,.07);box-shadow:0 0 0 1px rgba(124,245,196,.35) inset}
+.tier:has(input:checked) .tdesc{color:var(--ink-2)}
+.tier:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.tierhint{margin-top:9px;font-size:12px;color:var(--caution);display:none;align-items:center;gap:6px;flex-wrap:wrap}
+.tierhint.on{display:flex}
+.tierhint button{background:none;border:0;padding:0;color:var(--accent);font-weight:650;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+/* switches */
+.sws{display:grid;gap:2px}
+.sw{display:flex;align-items:center;gap:12px;padding:8px 2px;cursor:pointer;border-radius:8px}
+.sw:hover{background:rgba(255,255,255,.02)}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .track{order:2;margin-left:auto;flex:none;width:36px;height:20px;border-radius:999px;background:#1B2735;border:1px solid #2B3A47;position:relative;transition:.16s}
+.sw .track::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#6C7C89;transition:.16s}
+.sw input:checked + .track{background:rgba(124,245,196,.22);border-color:var(--accent-dim)}
+.sw input:checked + .track::after{transform:translateX(16px);background:var(--accent)}
+.sw input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+.sw .swtext{order:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.sw .swtext b{font-size:13px;font-weight:600}
+.sw .swtext em{font-style:normal;font-size:11.5px;color:var(--ink-3);line-height:1.35}
+.sw.locked{opacity:.55;cursor:default}
+
+/* seats */
+.seatrow{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:11px;border-top:1px solid var(--line)}
+.seatrow .lbl{font:600 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.seatrow input{width:74px;text-align:center;font-family:var(--mono)}
+.seatrow .swtext b{font-size:12.8px;font-weight:600}
+
+/* platform chips */
+.plats{display:flex;flex-wrap:wrap;gap:6px}
+.plat{
+  position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line-2);border-radius:999px;padding:7px 11px;background:#0A1017;
+  font-size:12.6px;font-weight:550;color:var(--ink-2);transition:.14s;
+}
+.plat input{position:absolute;opacity:0;width:1px;height:1px}
+.plat .tick{width:12px;height:12px;border-radius:4px;border:1px solid #3A4B59;display:grid;place-items:center;flex:none}
+.plat .tick svg{opacity:0;transition:.14s}
+.plat:has(input:checked){border-color:var(--accent-dim);background:rgba(124,245,196,.08);color:var(--ink)}
+.plat.on{border-color:var(--accent-dim);background:rgba(124,245,196,.08);color:var(--ink)}
+.plat:has(input:checked) .tick{background:var(--accent);border-color:var(--accent)}
+.plat.on .tick{background:var(--accent);border-color:var(--accent)}
+.plat:has(input:checked) .tick svg{opacity:1}
+.plat.on .tick svg{opacity:1}
+.plat:hover{border-color:#3A4B59}
+.plats-note{margin-top:9px;font-size:11.6px;color:var(--ink-3)}
+
+/* ---------- toolbar / preview ---------- */
+.toolbar{padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:inline-flex;background:#0A1017;border:1px solid var(--line-2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--ink-3);font-size:12.4px;font-weight:600;padding:6px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:#16212C;color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.toolbar .spacer{margin-left:auto}
+.toolbar-2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.preview-wrap{position:relative}
+.card{
+  background:var(--paper);color:var(--p-ink);
+  border-radius:14px;padding:30px 32px 24px;
+  box-shadow:0 30px 70px -40px rgba(0,0,0,.95),0 2px 0 rgba(255,255,255,.4) inset;
+  border:1px solid #D9D3C6;
+  font-family:var(--sans);
+  position:relative;overflow:hidden;
+  max-width:100%;
+}
+.card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(600px 160px at 100% 0%, rgba(124,245,196,.14), transparent 70%),
+    repeating-linear-gradient(180deg, rgba(0,0,0,.012) 0 1px, transparent 1px 28px);
+}
+.card > *{position:relative;z-index:1}
+.cardhead{padding-bottom:16px;border-bottom:1px solid var(--paper-line);margin-bottom:18px}
+.kicker{font:700 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#0E7A57}
+.card h2{font-family:var(--serif);font-size:clamp(24px,3.2vw,33px);letter-spacing:-.02em;line-height:1.12;margin-top:8px;color:var(--p-ink);word-break:break-word}
+.tagline{margin-top:8px;font:600 12px/1.5 var(--mono);letter-spacing:.02em;color:#12432F;background:rgba(14,122,87,.09);border:1px solid rgba(14,122,87,.18);display:inline-block;border-radius:5px;padding:5px 8px}
+.metagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px 16px;margin:16px 0 0}
+.metagrid div{min-width:0}
+.metagrid dt{font:700 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--p-ink-3);margin-bottom:3px}
+.metagrid dd{margin:0;font-size:13px;font-weight:600;color:var(--p-ink);word-break:break-word}
+.metagrid dd.mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+.csec{margin-top:18px}
+.csec h3{font:700 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#0E7A57;margin-bottom:8px}
+.csec p{font-size:13.2px;color:var(--p-ink-2);line-height:1.6}
+ul.perm{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.perm li{position:relative;padding-left:22px;font-size:13.2px;line-height:1.55;color:var(--p-ink-2)}
+ul.perm li::before{position:absolute;left:0;top:0;font-size:12px;font-weight:700;line-height:1.6}
+ul.perm li.allow::before{content:"✓";color:#0E7A57}
+ul.perm li.deny::before{content:"✕";color:#B4443C}
+ul.perm li b{color:var(--p-ink);font-weight:650}
+.cnote{margin-top:16px;padding:10px 12px;background:var(--paper-2);border-left:2px solid #C9C2B2;border-radius:0 6px 6px 0;font-size:12.2px;color:var(--p-ink-2);line-height:1.55}
+.cardfoot{margin-top:20px;padding-top:12px;border-top:1px solid var(--paper-line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;font:500 10.5px/1.5 var(--mono);color:var(--p-ink-3);letter-spacing:.02em}
+.cardfoot .id{letter-spacing:.06em}
+
+pre.export{
+  margin:0;background:#0A1017;border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;font:12.4px/1.62 var(--mono);color:#C9D6E2;
+  max-height:min(70vh,720px);overflow:auto;white-space:pre-wrap;word-break:break-word;
+}
+pre.export:focus{outline:2px solid var(--accent);outline-offset:2px}
+
+/* sources */
+.sources{padding:0}
+.sources summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;list-style:none}
+.sources summary::-webkit-details-marker{display:none}
+.sources summary .caret{transition:.16s;color:var(--ink-3)}
+.sources[open] summary .caret{transform:rotate(90deg)}
+.sources .srcbody{padding:0 16px 16px;display:grid;gap:10px}
+.srcline{display:grid;gap:2px;font-size:12.4px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:9px}
+.srcline:first-child{border-top:0;padding-top:0}
+.srcline b{color:var(--ink);font-size:12.6px}
+.srcline a{color:var(--ink-3);font:500 11.5px/1.5 var(--mono);text-decoration:none;border-bottom:1px dotted var(--line-2);word-break:break-all}
+.srcline a:hover{color:var(--accent)}
+.srcline em{font-style:normal;font:600 10.5px/1 var(--mono);color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase}
+
+/* footer */
+footer.site{border-top:1px solid var(--line);padding:22px 0 34px;font-size:12px;color:var(--ink-3)}
+footer.site .wrap{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center}
+footer.site b{color:var(--ink-2);font-weight:600}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+  background:#0F1A21;border:1px solid var(--accent-dim);color:var(--ink);
+  padding:10px 16px;border-radius:11px;font-size:13px;font-weight:600;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.9);
+  opacity:0;pointer-events:none;transition:.18s;z-index:80;display:flex;gap:9px;align-items:center;max-width:calc(100vw - 32px);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{flex:none}
+
+/* util */
+.hidden{display:none !important}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff !important;color:#000}
+  body::before{display:none}
+  .appbar,.hero,.guardwrap,.builder,.toolbar,.sources,footer.site,.toast,.skip{display:none !important}
+  .wrap{padding:0 !important;max-width:none !important}
+  .grid{display:block !important;padding:0 !important;margin:0 !important}
+  .right{display:block !important}
+  .preview-wrap{position:static}
+  pre.export{display:none !important}
+  .card{
+    box-shadow:none !important;border:1px solid #C9C3B5 !important;border-radius:6px !important;
+    padding:16mm 15mm !important;max-width:none;width:100%;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    font-size:9.4pt;
+  }
+  .card::after{display:none}
+  .card h2{font-size:22pt}
+  .card .tagline{font-size:8pt}
+  .metagrid dt{font-size:6.6pt}
+  .metagrid dd{font-size:9pt}
+  .csec{margin-top:9pt}
+  .csec h3{font-size:7.4pt;margin-bottom:4pt}
+  .csec p,ul.perm li{font-size:8.8pt;line-height:1.42}
+  ul.perm{gap:3pt}
+  .cnote{font-size:8.2pt}
+  .cardfoot{font-size:6.8pt;margin-top:9pt}
+  .csec,.cnote,ul.perm li{break-inside:avoid}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* ---------- small screens ---------- */
+@media(max-width:640px){
+  .wrap{padding:0 14px}
+  .bar{height:56px;gap:8px}
+  .brandname{font-size:15px}
+  .bar-actions{gap:6px}
+  .ver{display:none}
+  .mark{width:27px;height:27px}
+  .hero{padding-top:26px;padding-bottom:14px}
+  .card{padding:22px 18px 18px;border-radius:12px}
+  .guard{padding:13px 13px}
+  .guard h2{font-size:14px}
+  .issue{padding:11px}
+  .bsec{padding:14px 13px}
+  .btn{padding:8px 11px;font-size:13px}
+  .toolbar{padding:9px 9px}
+  .toolbar-2.spacer{width:100%;margin-left:0}
+  .toolbar-2 .btn{flex:1 1 0;justify-content:center;padding:8px 6px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#builder">Skip to the builder</a>
+
+<header class="appbar">
+  <div class="wrap bar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7CF5C4" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l7.5 3.2v6.1c0 4.6-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.8-7.5-9.4V6.2L12 3z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.4" stroke-width="2"/></svg>
+      </span>
+      <span class="brandname">LicenseCard</span>
+      <span class="ver">v1.0</span>
+    </div>
+    <div class="bar-actions">
+      <span class="offline"><i></i>Offline</span>
+      <button class="btn ghost" id="btnReset" type="button" title="Clear every field and start over">Reset</button>
+      <button class="btn primary" id="btnPrint" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>
+        <span class="hide-sm">Print / Save PDF</span><span class="show-sm">PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>A finished license card, <em>in about a minute.</em></h1>
+    <p class="lede">Selling a Notion template, a Figma kit, a prompt pack or an icon set? Answer a few questions and get the license your buyers actually read — plain English, versioned, with a warning when the rights you are granting collide with the store you are selling on.</p>
+    <ul class="trust">
+      <li>Runs offline</li>
+      <li>No account, no upload</li>
+      <li>Markdown · HTML · PDF</li>
+      <li>Policy checks dated 15 Dec 2026</li>
+    </ul>
+  </section>
+
+  <section class="wrap guardwrap">
+    <div class="guard panel" id="guard" data-level="ok" aria-live="polite">
+      <div class="guard-head">
+        <span class="guard-shield" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7CF5C4" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3l7.5 3.2v6.1c0 4.6-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.8-7.5-9.4V6.2L12 3z"/></svg>
+        </span>
+        <div>
+          <h2 id="guardTitle">Platform Conflict Guard</h2>
+          <p class="guard-sub" id="guardSub">Checking your rights against the stores you picked&hellip;</p>
+        </div>
+        <div class="counts" id="guardCounts"></div>
+      </div>
+      <div class="issues" id="issues"></div>
+      <p class="guard-foot">
+        <span>Policy pages read on 15 Dec 2026 — stores change their rules, so re-read before you list.</span>
+        <span class="dot">·</span>
+        <span>Not legal advice.</span>
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap grid">
+    <!-- ============ BUILDER ============ -->
+    <section class="panel builder" id="builder" aria-label="License builder">
+      <form id="form" novalidate autocomplete="off">
+
+        <div class="bsec">
+          <div class="stepline"><span class="stepnum">1</span><h3>The product</h3><span class="hint">or start from a preset</span></div>
+          <div class="presets" id="presets"></div>
+          <div class="fields">
+            <label class="field">
+              <span class="lbl">Product name</span>
+              <input id="f-product" type="text" maxlength="64" placeholder="Second Brain OS" spellcheck="false">
+            </label>
+            <div class="fields two">
+              <label class="field">
+                <span class="lbl">Creator / brand</span>
+                <input id="f-brand" type="text" maxlength="48" placeholder="Nora Studio" spellcheck="false">
+              </label>
+              <label class="field">
+                <span class="lbl">Support email</span>
+                <input id="f-email" type="email" maxlength="64" placeholder="hi@norastudio.co" spellcheck="false">
+              </label>
+            </div>
+            <div class="fields two">
+              <label class="field">
+                <span class="lbl">Version</span>
+                <input id="f-version" type="text" maxlength="16" placeholder="1.0">
+              </label>
+              <label class="field">
+                <span class="lbl">Effective date</span>
+                <input id="f-date" type="date">
+              </label>
+            </div>
+            <div class="fields two">
+              <label class="field">
+                <span class="lbl">Product type</span>
+                <select id="f-type"></select>
+              </label>
+              <label class="field">
+                <span class="lbl">Store or profile URL</span>
+                <input id="f-url" type="url" maxlength="120" placeholder="https://gumroad.com/nora" spellcheck="false">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bsec">
+          <div class="stepline"><span class="stepnum">2</span><h3>License tier</h3><span class="hint">sets the defaults</span></div>
+          <div class="tiers" role="radiogroup" aria-label="License tier" id="tiers"></div>
+          <p class="tierhint" id="tierHint"></p>
+        </div>
+
+        <div class="bsec">
+          <div class="stepline"><span class="stepnum">3</span><h3>What buyers may do</h3></div>
+          <div class="sws">
+            <label class="sw">
+              <input type="checkbox" id="f-commercial">
+              <span class="track" aria-hidden="true"></span>
+              <span class="swtext"><b>Commercial use</b><em>Paid work and business projects</em></span>
+            </label>
+            <label class="sw">
+              <input type="checkbox" id="f-client">
+              <span class="track" aria-hidden="true"></span>
+              <span class="swtext"><b>Client delivery</b><em>Hand the finished work to a paying client</em></span>
+            </label>
+            <label class="sw">
+              <input type="checkbox" id="f-resale">
+              <span class="track" aria-hidden="true"></span>
+              <span class="swtext"><b>Resale rights (PLR / MRR)</b><em>Buyers may resell or redistribute it</em></span>
+            </label>
+            <label class="sw">
+              <input type="checkbox" id="f-modify">
+              <span class="track" aria-hidden="true"></span>
+              <span class="swtext"><b>Edits and derivatives</b><em>Restyle, adapt, build on it</em></span>
+            </label>
+            <label class="sw">
+              <input type="checkbox" id="f-attribution">
+              <span class="track" aria-hidden="true"></span>
+              <span class="swtext"><b>Credit required</b><em>Buyers must name you when they publish</em></span>
+            </label>
+            <label class="sw">
+              <input type="checkbox" id="f-aiban">
+              <span class="track" aria-hidden="true"></span>
+              <span class="swtext"><b>No AI training</b><em>Not usable as model training data</em></span>
+            </label>
+          </div>
+          <div class="seatrow">
+            <label class="lbl" for="f-seats">Seats</label>
+            <input id="f-seats" type="number" min="1" max="999" step="1" value="1" inputmode="numeric">
+            <span class="swtext"><b>people in one team</b></span>
+          </div>
+        </div>
+
+        <div class="bsec">
+          <div class="stepline"><span class="stepnum">4</span><h3>Where you sell it</h3><span class="hint">checked live</span></div>
+          <div class="plats" id="plats"></div>
+          <p class="plats-note" id="platsNote">Every store applies its own rules on top of your license. Pick the ones you list on.</p>
+        </div>
+
+        <div class="bsec">
+          <div class="stepline"><span class="stepnum">5</span><h3>Version note</h3><span class="hint">optional</span></div>
+          <label class="field">
+            <span class="lbl">What changed in this version</span>
+            <input id="f-changenote" type="text" maxlength="120" placeholder="Raised seats from 3 to 5; added client delivery" spellcheck="false">
+          </label>
+          <p class="plats-note">Gumroad asks sellers to keep the license they hand buyers "correct and current" — a dated version line is how you show that.</p>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ============ OUTPUT ============ -->
+    <div class="right">
+      <div class="panel toolbar" role="group" aria-label="Output format">
+        <div class="tabs" role="tablist" aria-label="Preview format">
+          <button class="tab" role="tab" id="tab-card" aria-selected="true" aria-controls="cardWrap" data-tab="card">Card</button>
+          <button class="tab" role="tab" id="tab-markdown" aria-selected="false" aria-controls="exportWrap" data-tab="markdown">Markdown</button>
+          <button class="tab" role="tab" id="tab-html" aria-selected="false" aria-controls="exportWrap" data-tab="html">HTML embed</button>
+          <button class="tab" role="tab" id="tab-text" aria-selected="false" aria-controls="exportWrap" data-tab="text">Plain text</button>
+        </div>
+        <div class="toolbar-2 spacer">
+          <button class="btn small primary" id="btnCopy" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H5.5A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
+            <span id="copyLabel">Copy card text</span>
+          </button>
+          <button class="btn small" id="btnBadge" type="button" title="Copy a ready-to-paste license badge">Badge</button>
+          <button class="btn small" id="btnShare" type="button" title="Copy a link that restores these settings">Link</button>
+          <button class="btn small" id="btnDownload" type="button" title="Download the current format as a file">Download</button>
+        </div>
+      </div>
+
+      <div class="preview-wrap" id="cardWrap" role="tabpanel" aria-labelledby="tab-card">
+        <article class="card" id="card" aria-label="License card preview"></article>
+      </div>
+      <pre class="export hidden" id="exportWrap" tabindex="0" aria-label="Export text" role="tabpanel"></pre>
+
+      <details class="panel sources" id="sources">
+        <summary><span class="caret" aria-hidden="true">▸</span>Sources and what each store actually says</summary>
+        <div class="srcbody" id="srcBody"></div>
+      </details>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <b>LicenseCard v1.0</b>
+    <span>Plain-language license templates. Not legal advice — read your store's terms before you list.</span>
+    <span style="margin-left:auto">Everything you type stays in this browser.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     Data
+     ========================================================= */
+  var POLICY_DATE = '2026-12-15';
+  var POLICY_DATE_LABEL = '15 December 2026';
+
+  var TYPES = [
+    { id: 'notion', label: 'Notion template' },
+    { id: 'figma', label: 'Figma / Canva template' },
+    { id: 'prompt', label: 'AI prompt pack' },
+    { id: 'code', label: 'Code / web template' },
+    { id: 'lut', label: 'LUT / preset pack' },
+    { id: 'graphics', label: 'Icon / graphics pack' },
+    { id: 'ebook', label: 'Ebook / guide' },
+    { id: 'course', label: 'Course / workshop' }
+  ];
+
+  var TIERS = [
+    { id: 'personal', name: 'Personal', desc: 'One person, no commercial use.', rec: false },
+    { id: 'commercial', name: 'Commercial', desc: 'Your own business and paid projects.', rec: true },
+    { id: 'client', name: 'Client / Agency', desc: 'Deliver the work to paying clients.', rec: false },
+    { id: 'extended', name: 'Extended', desc: 'Resale, PLR and MRR rights.', rec: false }
+  ];
+
+  var TIER_DEFAULTS = {
+    personal:   { commercial: false, client: false, resale: false, modify: true, attribution: false, aiBan: true, seats: 1 },
+    commercial: { commercial: true,  client: false, resale: false, modify: true, attribution: false, aiBan: true, seats: 1 },
+    client:     { commercial: true,  client: true,  resale: false, modify: true, attribution: false, aiBan: true, seats: 5 },
+    extended:   { commercial: true,  client: true,  resale: true,  modify: true, attribution: false, aiBan: true, seats: 10 }
+  };
+
+  var PLATFORMS = [
+    { id: 'gumroad', name: 'Gumroad', url: 'https://gumroad.com/prohibited' },
+    { id: 'payhip', name: 'Payhip', url: 'https://help.payhip.com/article/205-what-products-are-not-allowed-on-payhip' },
+    { id: 'etsy', name: 'Etsy', url: 'https://help.etsy.com/hc/en-us/articles/360024112614-What-Can-I-Sell-on-Etsy' },
+    { id: 'notion', name: 'Notion Marketplace', url: 'https://www.notion.com/help/template-gallery-guidelines-and-terms' },
+    { id: 'lemonsqueezy', name: 'Lemon Squeezy', url: 'https://docs.lemonsqueezy.com/help/getting-started/prohibited-products' },
+    { id: 'creativemarket', name: 'Creative Market', url: 'https://support.creativemarket.com/hc/en-us/articles/201193604-What-am-I-allowed-to-sell' },
+    { id: 'ownsite', name: 'My own site', url: '' }
+  ];
+
+  var SOURCES = [
+    {
+      name: 'Gumroad',
+      says: 'Prohibited list (revised 16 Sep 2026) bans "reselling private label rights products"; the help centre states you cannot resell products you did not create and names PLR and MRR ebooks.',
+      url: 'https://gumroad.com/prohibited',
+      checked: '16 Sep 2026'
+    },
+    {
+      name: 'Gumroad terms',
+      says: 'The seller supplies the end-user license terms Gumroad presents to every buyer as a binding contract (§6.7), and warrants that they are "correct and current" (§6.9(c)). That is why this card carries a version and an effective date.',
+      url: 'https://gumroad.com/terms',
+      checked: '15 Dec 2026'
+    },
+    {
+      name: 'Payhip',
+      says: 'Its restricted-products list (updated 26 Jul 2026) does not name PLR, but the terms require that your content does not infringe anyone\u2019s rights — and Payhip has publicly said it accepts original content only. Treat resale as "ask first, in writing".',
+      url: 'https://help.payhip.com/article/205-what-products-are-not-allowed-on-payhip',
+      checked: '26 Jul 2026'
+    },
+    {
+      name: 'Payhip end-user terms',
+      says: 'The buyer terms Payhip\'s seller agreement describes (last updated 19 February 2018) are personal, i.e. non-commercial, and forbid redistribution. If you grant more than that, say so explicitly in your own license.',
+      url: 'https://payhip.com/terms',
+      checked: '15 Dec 2026'
+    },
+    {
+      name: 'Etsy',
+      says: '"Digital items listed in your store must be made and/or designed by you, the seller." The Creativity Standards exclude a bundle, collection, scan or PDF of someone else\u2019s work, and list AI prompt bundles as not qualifying.',
+      url: 'https://help.etsy.com/hc/en-us/articles/360024112614-What-Can-I-Sell-on-Etsy',
+      checked: '15 Dec 2026'
+    },
+    {
+      name: 'Notion Marketplace',
+      says: 'Marketplace guidelines: "Reposting of content or work, in whole or in part, purchased from other creators is strictly prohibited." Paid templates must be approved, priced in USD, and not used to drive sales outside the Marketplace (discount codes included).',
+      url: 'https://www.notion.com/help/template-gallery-guidelines-and-terms',
+      checked: '15 Dec 2026'
+    },
+    {
+      name: 'Lemon Squeezy',
+      says: 'Prohibited products list: "Private Label Rights (PLR) products or Master Resell Products (MRR) products — this includes any product which you\u2019ve obtained a license to sell but do not hold the original IP rights."',
+      url: 'https://docs.lemonsqueezy.com/help/getting-started/prohibited-products',
+      checked: '15 Dec 2026'
+    },
+    {
+      name: 'Creative Market',
+      says: '"You may sell any digital items where you are the sole creator." Assets must be your own work, and shops may not send buyers elsewhere to buy.',
+      url: 'https://support.creativemarket.com/hc/en-us/articles/201193604-What-am-I-allowed-to-sell',
+      checked: '15 Dec 2026'
+    }
+  ];
+
+  var PRESETS = [
+    {
+      id: 'notion', label: 'Notion template', icon: 'N',
+      state: {
+        productName: 'Second Brain OS', brand: 'Nora Studio', email: 'hi@norastudio.co',
+        version: '1.2', type: 'notion', tier: 'commercial',
+        commercial: true, client: false, resale: false, modify: true, attribution: false, aiBan: true,
+        seats: 1, platforms: ['gumroad', 'notion'], url: 'https://gumroad.com/norastudio',
+        changeNote: ''
+      }
+    },
+    {
+      id: 'figma', label: 'Figma UI kit', icon: 'F',
+      state: {
+        productName: 'Nimbus UI Kit', brand: 'Pixelforge', email: 'support@pixelforge.design',
+        version: '2.0', type: 'figma', tier: 'commercial',
+        commercial: true, client: false, resale: false, modify: true, attribution: false, aiBan: true,
+        seats: 2, platforms: ['gumroad', 'ownsite'], url: '',
+        changeNote: ''
+      }
+    },
+    {
+      id: 'prompt', label: 'AI prompt pack', icon: 'A',
+      state: {
+        productName: 'Prompt Vault · 120 prompts', brand: 'Maker Lab', email: 'hello@makerlab.io',
+        version: '1.0', type: 'prompt', tier: 'commercial',
+        commercial: true, client: false, resale: false, modify: true, attribution: false, aiBan: false,
+        seats: 1, platforms: ['gumroad', 'etsy'], url: '',
+        changeNote: ''
+      }
+    },
+    {
+      id: 'code', label: 'Code template', icon: '{ }',
+      state: {
+        productName: 'Astro Launch Kit', brand: 'Two Crows', email: 'dev@twocrows.dev',
+        version: '3.1', type: 'code', tier: 'client',
+        commercial: true, client: true, resale: false, modify: true, attribution: false, aiBan: true,
+        seats: 3, platforms: ['ownsite', 'lemonsqueezy'], url: 'https://twocrows.dev',
+        changeNote: ''
+      }
+    },
+    {
+      id: 'lut', label: 'LUT / preset pack', icon: 'L',
+      state: {
+        productName: 'CineGrade Vol.1', brand: 'Halide Studio', email: 'studio@halide.film',
+        version: '1.0', type: 'lut', tier: 'commercial',
+        commercial: true, client: true, resale: false, modify: false, attribution: true, aiBan: true,
+        seats: 1, platforms: ['gumroad', 'payhip'], url: '',
+        changeNote: ''
+      }
+    }
+  ];
+
+  /* =========================================================
+     State
+     ========================================================= */
+  var BASE = {
+    productName: '', brand: '', email: '', url: '',
+    version: '1.0', date: '2026-12-15', type: 'notion', tier: 'commercial',
+    seats: 1, commercial: true, client: false, resale: false,
+    modify: true, attribution: false, aiBan: true,
+    platforms: ['gumroad'], changeNote: ''
+  };
+
+  var state = null;
+  var activeTab = 'card';
+  var storageOK = true;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function normalize(raw) {
+    var s = clone(BASE);
+    if (!raw || typeof raw !== 'object') return s;
+    ['productName', 'brand', 'email', 'url', 'version', 'date', 'type', 'tier', 'changeNote'].forEach(function (k) {
+      if (typeof raw[k] === 'string') s[k] = raw[k].slice(0, 160);
+    });
+    ['commercial', 'client', 'resale', 'modify', 'attribution', 'aiBan'].forEach(function (k) {
+      if (typeof raw[k] === 'boolean') s[k] = raw[k];
+    });
+    if (typeof raw.seats === 'number' && isFinite(raw.seats)) s.seats = clampSeats(raw.seats);
+    if (Array.isArray(raw.platforms)) {
+      var ids = PLATFORMS.map(function (p) { return p.id; });
+      s.platforms = raw.platforms.filter(function (p, i, a) { return ids.indexOf(p) > -1 && a.indexOf(p) === i; });
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date)) s.date = BASE.date;
+    if (!TYPES.some(function (t) { return t.id === s.type; })) s.type = BASE.type;
+    if (!TIERS.some(function (t) { return t.id === s.tier; })) s.tier = BASE.tier;
+    return s;
+  }
+
+  function clampSeats(n) {
+    n = Math.round(Number(n) || 1);
+    if (n < 1) n = 1;
+    if (n > 999) n = 999;
+    return n;
+  }
+
+  function save() {
+    if (!storageOK) return;
+    try { localStorage.setItem('licensecard.v1', JSON.stringify(state)); }
+    catch (e) { storageOK = false; }
+  }
+
+  function load() {
+    var fromHash = readHash();
+    if (fromHash) return normalize(fromHash);
+    try {
+      var raw = localStorage.getItem('licensecard.v1');
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) { storageOK = false; }
+    return null;
+  }
+
+  function b64enc(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64dec(str) {
+    var s = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function readHash() {
+    var h = location.hash || '';
+    if (h.indexOf('#s=') !== 0) return null;
+    try { return JSON.parse(b64dec(h.slice(3))); }
+    catch (e) { return null; }
+  }
+
+  /* =========================================================
+     Text helpers
+     ========================================================= */
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function fmtDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '—';
+    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+  }
+  if (!BASE.date) BASE.date = '2026-12-15';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pName(s) { return (s.productName || '').trim() || 'Untitled product'; }
+  function bName(s) { return (s.brand || '').trim() || 'Your studio'; }
+  function typeLabel(s) {
+    var t = TYPES.find(function (x) { return x.id === s.type; });
+    return t ? t.label : 'Digital product';
+  }
+  function tiersById(id) { return TIERS.find(function (t) { return t.id === id; }) || TIERS[1]; }
+  function effectiveTier(s) {
+    if (s.resale) return 'extended';
+    if (s.client) return 'client';
+    if (s.commercial) return 'commercial';
+    return 'personal';
+  }
+  function platformNames(s) {
+    var names = s.platforms.map(function (id) {
+      var p = PLATFORMS.find(function (x) { return x.id === id; });
+      return p ? p.name : id;
+    });
+    return names.length ? names.join(', ') : 'no store selected';
+  }
+  function cardId(s) {
+    var key = JSON.stringify([
+      pName(s), bName(s), s.version, s.date, s.type,
+      s.seats, s.commercial, s.client, s.resale, s.modify, s.attribution, s.aiBan,
+      s.platforms.slice().sort().join('|'), s.changeNote
+    ]);
+    var h1 = 5381, h2 = 52711;
+    for (var i = 0; i < key.length; i++) {
+      var c = key.charCodeAt(i);
+      h1 = ((h1 * 33) ^ c) >>> 0;
+      h2 = ((h2 * 31) + c * 7 + i) >>> 0;
+    }
+    function hex(n) { return ('00000000' + n.toString(16).toUpperCase()).slice(-8); }
+    var a = hex(h1), b = hex(h2);
+    return 'LC-' + a.slice(0, 4) + '-' + b.slice(2, 6);
+  }
+  function versionLabel(s) { return (s.version || '').trim() || '1.0'; }
+
+  /* =========================================================
+     Card model
+     ========================================================= */
+  function seatLine(s) {
+    if (s.seats <= 1) {
+      return {
+        allow: s.resale
+          ? 'One seat for your own team. Each of your buyers gets their own copy under these same terms.'
+          : 'One seat: one person, on their own devices.',
+        deny: s.resale
+          ? 'No seat sharing in your own team: a second person needs their own copy.'
+          : 'No seat sharing: other people in your team need their own copy.'
+      };
+    }
+    return {
+      allow: 'Up to ' + s.seats + ' seats: up to ' + s.seats + ' people in one team or organisation.'
+        + (s.resale ? ' Your buyers are separate: each of them gets their own copy under these terms.' : ''),
+      deny: 'No seat sharing beyond ' + s.seats + ' people' + (s.resale ? ' in your own team' : '') + ', and no passing the files to another team.'
+    };
+  }
+
+  function cardModel(s) {
+    var name = pName(s), brand = bName(s), t = effectiveTier(s), tier = tiersById(t);
+    var allow = [], deny = [], seats = seatLine(s);
+
+    allow.push('Use ' + name + ' in your own personal projects, on your own devices.');
+    if (s.commercial) allow.push('Use it in commercial work — anything that earns you money or promotes your business.');
+    if (s.client) allow.push('Use it in client projects and hand the finished work to your client as part of what they paid for; your client gets the same rights you have, but no right to resell it.');
+    if (s.modify) allow.push('Edit, restyle and adapt it — for a different brand, niche or format.');
+    if (s.resale) allow.push('Pass it on: resell, bundle or redistribute it, including granting resale (PLR / MRR) rights to your own buyers.');
+    allow.push(seats.allow);
+
+    if (!s.commercial) deny.push('No commercial use: not in paid work, client work, or anything that promotes a business.');
+    if (!s.client) deny.push('No client delivery: you may not hand the files, or a filled-in copy, to a client as part of paid work.');
+    if (!s.resale) deny.push('No resale or redistribution: you may not sell, sublicense or share the files, including as PLR, MRR, a template pack or part of a bundle. A heavily edited version is still covered by this rule.');
+    if (s.resale) deny.push('No claiming you made the original: copyright in the work stays with ' + brand + '.');
+    else deny.push('No claiming authorship: copyright stays with ' + brand + '.');
+    if (!s.modify) deny.push('No derivative works: you may not publish a modified or rebranded version.');
+    if (s.aiBan) deny.push('No AI training: you may not use it, or its contents, as training data for machine-learning models, and you may not feed it to a tool to generate a competing product.' + (s.resale ? ' This ban travels with every copy you pass on.' : ''));
+    if (s.resale) deny.push('Keep this record: when you pass the product on, keep this card and its version line with it, so your buyers inherit these terms.');
+    deny.push(seats.deny);
+
+    var credit;
+    if (s.attribution) {
+      credit = 'Credit is required. Where the work appears publicly, name the source: “' + name + '” by ' + brand + '. A credits line, an about page or a video description is enough.';
+    } else if (s.resale) {
+      credit = 'No credit is required. When you resell, bundle or hand it on, pass this card along with it so your buyers get the same terms.';
+    } else {
+      credit = 'No credit is required — but you may not present the work as your own original design.';
+    }
+
+    var support = 'Questions, broken files and license requests: '
+      + ((s.email || '').trim()
+        ? (s.email || '').trim() + '.'
+        : 'contact the seller through the store where you bought it.')
+      + ' Updates to version ' + versionLabel(s) + ' are included while this version is current.';
+
+    var term = 'This license lasts for as long as you follow it. It ends if you break these terms; when it ends, delete your copies of the product and of anything built from it.';
+
+    var versionNote = 'Version ' + versionLabel(s) + ' · effective ' + fmtDate(s.date) + ' · card ID ' + cardId(s) + '.'
+      + (s.changeNote ? ' Changes in this version: ' + s.changeNote + '.' : '');
+
+    var marketNote = buildMarketNote(s);
+
+    return {
+      name: name, brand: brand, tier: tier, tierLabel: tier.name,
+      tagline: tagline(s), typeLabel: typeLabel(s), seats: s.seats,
+      allow: allow, deny: deny, credit: credit, support: support, term: term,
+      versionNote: versionNote, marketNote: marketNote, id: cardId(s),
+      version: versionLabel(s), date: fmtDate(s.date), platforms: platformNames(s),
+      url: (s.url || '').trim()
+    };
+  }
+
+  function tagline(s) {
+    var bits = [];
+    bits.push(s.seats > 1 ? 'up to ' + s.seats + ' seats' : 'one seat');
+    bits.push(s.commercial ? 'commercial use' : 'no commercial use');
+    if (s.client) bits.push('client delivery');
+    if (s.resale) bits.push('resale rights included');
+    if (s.aiBan) bits.push('no AI training');
+    return tiersById(effectiveTier(s)).name + ' license · ' + bits.join(' · ');
+  }
+
+  function buildMarketNote(s) {
+    if (!s.platforms.length) return '';
+    var names = s.platforms.filter(function (p) { return p !== 'ownsite'; }).map(function (id) {
+      var p = PLATFORMS.find(function (x) { return x.id === id; });
+      return p ? p.name : '';
+    }).filter(Boolean);
+    if (!names.length) return 'Sold directly by ' + bName(s) + '.';
+    var line = 'Sold through ' + niceJoin(names) + '. ' + (names.length > 1 ? 'Those stores' : 'That store') + '\u2019 own terms apply as well as this card.';
+    if (s.resale) line += ' Resale rights granted here are limited to the stores named above.';
+    return line;
+  }
+
+  function niceJoin(arr) {
+    if (arr.length <= 1) return arr.join('');
+    if (arr.length === 2) return arr[0] + ' and ' + arr[1];
+    return arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+  }
+
+  /* =========================================================
+     Renders: card
+     ========================================================= */
+  function cardHTML(s) {
+    var m = cardModel(s);
+    var h = '';
+    h += '<header class="cardhead">';
+    h += '<div class="kicker">License card</div>';
+    h += '<h2>' + esc(m.name) + '</h2>';
+    h += '<p class="tagline">' + esc(m.tagline) + '</p>';
+    h += '<dl class="metagrid">';
+    h += metaCell('Issued by', m.brand);
+    h += metaCell('Product', m.typeLabel);
+    h += metaCell('Version', m.version);
+    h += metaCell('Effective', m.date);
+    h += metaCell('Sold on', m.platforms);
+    h += metaCell('Card ID', m.id, true);
+    h += '</dl></header>';
+
+    h += '<section class="csec"><h3>What you may do</h3><ul class="perm">';
+    m.allow.forEach(function (x) { h += '<li class="allow">' + esc(x) + '</li>'; });
+    h += '</ul></section>';
+
+    h += '<section class="csec"><h3>What you may not do</h3><ul class="perm">';
+    m.deny.forEach(function (x) { h += '<li class="deny">' + esc(x) + '</li>'; });
+    h += '</ul></section>';
+
+    h += '<section class="csec"><h3>Credit</h3><p>' + esc(m.credit) + '</p></section>';
+    h += '<section class="csec"><h3>Support and updates</h3><p>' + esc(m.support) + '</p></section>';
+    h += '<section class="csec"><h3>Term</h3><p>' + esc(m.term) + '</p></section>';
+    h += '<section class="csec"><h3>Version record</h3><p>' + esc(m.versionNote) + '</p></section>';
+    if (m.marketNote) h += '<p class="cnote">' + esc(m.marketNote) + '</p>';
+
+    h += '<footer class="cardfoot"><span>Generated with LicenseCard v1.0 · plain language, not legal advice.</span><span class="id">' + esc(m.id) + ' · v' + esc(m.version) + '</span></footer>';
+    return h;
+  }
+  function metaCell(label, value, mono) {
+    return '<div><dt>' + esc(label) + '</dt><dd' + (mono ? ' class="mono"' : '') + '>' + esc(value) + '</dd></div>';
+  }
+
+  /* =========================================================
+     Renders: markdown / html / plain text / badge
+     ========================================================= */
+  function markdown(s) {
+    var m = cardModel(s);
+    var L = [];
+    L.push('# ' + m.name + ' — License');
+    L.push('');
+    L.push('**' + m.tagline + '**');
+    L.push('');
+    L.push('| | |');
+    L.push('|---|---|');
+    L.push('| Issued by | ' + m.brand + ' |');
+    L.push('| Product | ' + m.typeLabel + ' |');
+    L.push('| Version | ' + m.version + ' |');
+    L.push('| Effective | ' + m.date + ' |');
+    L.push('| Sold on | ' + m.platforms + ' |');
+    L.push('| Card ID | ' + m.id + ' |');
+    L.push('');
+    L.push('## What you may do');
+    L.push('');
+    m.allow.forEach(function (x) { L.push('- ' + x); });
+    L.push('');
+    L.push('## What you may not do');
+    L.push('');
+    m.deny.forEach(function (x) { L.push('- ' + x); });
+    L.push('');
+    L.push('## Credit');
+    L.push('');
+    L.push(m.credit);
+    L.push('');
+    L.push('## Support and updates');
+    L.push('');
+    L.push(m.support);
+    L.push('');
+    L.push('## Term');
+    L.push('');
+    L.push(m.term);
+    L.push('');
+    L.push('## Version record');
+    L.push('');
+    L.push(m.versionNote);
+    if (m.marketNote) { L.push(''); L.push('> ' + m.marketNote); }
+    L.push('');
+    L.push('---');
+    L.push('');
+    L.push('*Generated with LicenseCard v1.0 · ' + m.id + ' · plain language, not legal advice.*');
+    return L.join('\n');
+  }
+
+  function plain(s) {
+    var m = cardModel(s);
+    var L = [];
+    var rule = '--------------------------------------------------------------';
+    L.push('LICENSE CARD — ' + m.name);
+    L.push(rule);
+    L.push('Issued by:   ' + m.brand);
+    L.push('Product:     ' + m.typeLabel);
+    L.push('Version:     ' + m.version + '   Effective: ' + m.date);
+    L.push('Sold on:     ' + m.platforms);
+    L.push('Card ID:     ' + m.id);
+    L.push('');
+    L.push(m.tagline);
+    L.push('');
+    L.push('WHAT YOU MAY DO');
+    m.allow.forEach(function (x) { L.push('  - ' + wrap(x, 72, '    ')); });
+    L.push('');
+    L.push('WHAT YOU MAY NOT DO');
+    m.deny.forEach(function (x) { L.push('  - ' + wrap(x, 72, '    ')); });
+    L.push('');
+    L.push('CREDIT');
+    L.push(wrap(m.credit, 72, ''));
+    L.push('');
+    L.push('SUPPORT AND UPDATES');
+    L.push(wrap(m.support, 72, ''));
+    L.push('');
+    L.push('TERM');
+    L.push(wrap(m.term, 72, ''));
+    L.push('');
+    L.push('VERSION RECORD');
+    L.push(wrap(m.versionNote, 72, ''));
+    if (m.marketNote) { L.push(''); L.push(wrap(m.marketNote, 72, '')); }
+    L.push('');
+    L.push(rule);
+    L.push('Generated with LicenseCard v1.0 · ' + m.id);
+    L.push('Plain language, not legal advice.');
+    return L.join('\n');
+  }
+
+  function wrap(text, width, indent) {
+    var words = String(text).split(/\s+/), lines = [], line = '';
+    words.forEach(function (w) {
+      if ((line + ' ' + w).trim().length > width) { lines.push(line.trim()); line = w; }
+      else line += ' ' + w;
+    });
+    if (line.trim()) lines.push(line.trim());
+    return lines.join('\n' + indent);
+  }
+
+  function htmlEmbed(s) {
+    var m = cardModel(s);
+    var wrapStyle = 'max-width:620px;margin:0;padding:24px 26px;border:1px solid #E2DDD1;border-radius:10px;background:#FBFAF6;color:#16181C;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6';
+    var h3Style = 'margin:18px 0 6px;font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#0E7A57';
+    var liAllow = 'margin:0 0 5px;padding-left:18px;position:relative';
+    var liDeny = liAllow;
+    var h = '';
+    h = '<div style="' + wrapStyle + '">\n';
+    h += '  <div style="font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#0E7A57">License card</div>\n';
+    h += '  <h3 style="margin:8px 0 0;font:600 23px/1.15 Georgia,Times New Roman,serif;letter-spacing:-.01em">' + esc(m.name) + '</h3>\n';
+    h += '  <p style="margin:8px 0 0;font:600 13px/1.5 inherit;color:#12432F">' + esc(m.tagline) + '</p>\n';
+    h += '  <p style="margin:12px 0 0;font:12px/1.6 ui-monospace,Menlo,monospace;color:#4C525A">'
+      + 'Issued by ' + esc(m.brand) + ' · Version ' + esc(m.version) + ' · Effective ' + esc(m.date) + ' · ' + esc(m.id) + '</p>\n';
+    h += '  <h4 style="' + h3Style + '">What you may do</h4>\n  <ul style="margin:0;padding:0;list-style:none">\n';
+    m.allow.forEach(function (x) { h += '    <li style="' + liAllow + '"><span style="position:absolute;left:0;color:#0E7A57">&#10003;</span>' + esc(x) + '</li>\n'; });
+    h += '  </ul>\n  <h4 style="' + h3Style + '">What you may not do</h4>\n  <ul style="margin:0;padding:0;list-style:none">\n';
+    m.deny.forEach(function (x) { h += '    <li style="' + liDeny + '"><span style="position:absolute;left:0;color:#B4443C">&#10005;</span>' + esc(x) + '</li>\n'; });
+    h += '  </ul>\n';
+    h += '  <h4 style="' + h3Style + '">Credit</h4>\n  <p style="margin:0;color:#4C525A">' + esc(m.credit) + '</p>\n';
+    h += '  <h4 style="' + h3Style + '">Support and updates</h4>\n  <p style="margin:0;color:#4C525A">' + esc(m.support) + '</p>\n';
+    h += '  <h4 style="' + h3Style + '">Term</h4>\n  <p style="margin:0;color:#4C525A">' + esc(m.term) + '</p>\n';
+    h += '  <h4 style="' + h3Style + '">Version record</h4>\n  <p style="margin:0;color:#4C525A">' + esc(m.versionNote) + '</p>\n';
+    if (m.marketNote) h += '  <p style="margin:14px 0 0;padding:10px 12px;background:#F2EFE7;border-left:2px solid #C9C2B2;font-size:12px;color:#4C525A">' + esc(m.marketNote) + '</p>\n';
+    h += '  <p style="margin:16px 0 0;font:10.5px/1.5 ui-monospace,Menlo,monospace;color:#7B8189">Generated with LicenseCard v1.0 · ' + esc(m.id) + ' · plain language, not legal advice.</p>\n';
+    h += '</div>';
+    return h;
+  }
+
+  function safeUrl(u) {
+    var v = (u || '').trim();
+    return /^https?:\/\/[^\s]+$/i.test(v) ? v : '';
+  }
+
+  function badgeHTML(s) {
+    var m = cardModel(s);
+    var href = safeUrl(s.url);
+    var open = href
+      ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" style="'
+      : '<span style="';
+    var close = href ? '</a>' : '</span>';
+    var style = 'display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#0B0F14;color:#E9EFF5;border:1px solid #24303D;text-decoration:none;font:600 12px/1 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif';
+    var h = open + style + '">';
+    h += '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7CF5C4" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3.2v6.1c0 4.6-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.8-7.5-9.4V6.2L12 3z"/></svg>';
+    h += '<span>' + esc(m.name) + '</span>';
+    h += '<span style="opacity:.4">·</span>';
+    h += '<span style="color:#7CF5C4">' + esc(m.tierLabel) + '</span>';
+    h += '<span style="opacity:.4">·</span>';
+    h += '<span style="opacity:.75">v' + esc(m.version) + '</span>';
+    h += close;
+    return h;
+  }
+
+  function activeText() {
+    if (activeTab === 'markdown') return markdown(state);
+    if (activeTab === 'html') return htmlEmbed(state);
+    if (activeTab === 'text') return plain(state);
+    return plain(state);
+  }
+
+  /* =========================================================
+     Conflict guard
+     ========================================================= */
+  function ruleSet() {
+    return [
+      {
+        id: 'gumroad-resale', level: 'blocker', platform: 'Gumroad',
+        when: function (s) { return s.resale && s.platforms.indexOf('gumroad') > -1; },
+        title: 'Resale rights cannot be sold on Gumroad',
+        body: 'Gumroad\'s prohibited list bans "reselling private label rights products", and its help centre says you cannot resell products you did not create — PLR and MRR are named. Selling your own work is fine; granting buyers resale rights is where it breaks.',
+        fix: 'Either keep this as a single-buyer license, or list it on a store whose rules allow PLR/MRR (your own site with your own payment processor, after checking its acceptable-use list).',
+        src: 'https://gumroad.com/prohibited', srcLabel: 'gumroad.com/prohibited'
+      },
+      {
+        id: 'ls-resale', level: 'blocker', platform: 'Lemon Squeezy',
+        when: function (s) { return s.resale && s.platforms.indexOf('lemonsqueezy') > -1; },
+        title: 'PLR and MRR products are prohibited on Lemon Squeezy',
+        body: 'Its prohibited list names "Private Label Rights (PLR) products or Master Resell Products (MRR) products — this includes any product which you\'ve obtained a license to sell but do not hold the original IP rights".',
+        fix: 'Sell the original work only, or move resale-rights products to your own checkout.',
+        src: 'https://docs.lemonsqueezy.com/help/getting-started/prohibited-products', srcLabel: 'docs.lemonsqueezy.com'
+      },
+      {
+        id: 'etsy-resale', level: 'blocker', platform: 'Etsy',
+        when: function (s) { return s.resale && s.platforms.indexOf('etsy') > -1; },
+        title: 'Etsy requires the work to be yours, not a resale',
+        body: '"Digital items listed in your store must be made and/or designed by you, the seller." A bundle or PDF of someone else\'s work is explicitly excluded, and a PLR license does not change who made it.',
+        fix: 'Use Etsy for your own original design, or drop resale rights for the Etsy listing.',
+        src: 'https://help.etsy.com/hc/en-us/articles/360024112614-What-Can-I-Sell-on-Etsy', srcLabel: 'help.etsy.com'
+      },
+      {
+        id: 'notion-resale', level: 'blocker', platform: 'Notion Marketplace',
+        when: function (s) { return s.resale && s.platforms.indexOf('notion') > -1; },
+        title: 'Reposting bought work is barred on the Notion Marketplace',
+        body: 'Marketplace terms: "Reposting of content or work, in whole or in part, purchased from other creators is strictly prohibited." Granting buyers resale rights puts every buyer in breach of that clause.',
+        fix: 'Keep the Notion listing single-buyer, or sell resale rights somewhere the buyer may legally resell.',
+        src: 'https://www.notion.com/help/template-gallery-guidelines-and-terms', srcLabel: 'notion.com/help'
+      },
+      {
+        id: 'cm-resale', level: 'blocker', platform: 'Creative Market',
+        when: function (s) { return s.resale && s.platforms.indexOf('creativemarket') > -1; },
+        title: 'Creative Market only accepts assets you created',
+        body: '"You may sell any digital items where you are the sole creator… Your listed assets are your exclusive intellectual property. This means that you have personally created your listed assets."',
+        fix: 'List only your own work there, with Creative Market\'s own license tiers.',
+        src: 'https://support.creativemarket.com/hc/en-us/articles/201193604-What-am-I-allowed-to-sell', srcLabel: 'support.creativemarket.com'
+      },
+      {
+        id: 'payhip-resale', level: 'caution', platform: 'Payhip',
+        when: function (s) { return s.resale && s.platforms.indexOf('payhip') > -1; },
+        title: 'Payhip does not name PLR — but does not clearly allow it',
+        body: 'The restricted-products list (26 Jul 2026) does not mention PLR or MRR, while the terms require that your content does not infringe anyone\'s rights. Payhip has also said publicly that it accepts original content only. The wording has been inconsistent between versions of its help page.',
+        fix: 'Ask Payhip support in writing with one example product before you list, and keep the reply.',
+        src: 'https://help.payhip.com/article/205-what-products-are-not-allowed-on-payhip', srcLabel: 'help.payhip.com'
+      },
+      {
+        id: 'etsy-prompt', level: 'blocker', platform: 'Etsy',
+        when: function (s) { return s.type === 'prompt' && s.platforms.indexOf('etsy') > -1; },
+        title: 'AI prompt bundles are named as not allowed on Etsy',
+        body: 'Etsy\'s Creativity Standards list "AI prompt bundles" among the things that do not qualify as a seller\'s own design, alongside bot-generated content and AI-generated functional instructions.',
+        fix: 'Sell prompt packs on Gumroad, Payhip or your own site; keep Etsy for visual, designed goods.',
+        src: 'https://help.etsy.com/hc/en-us/articles/360024112614-What-Can-I-Sell-on-Etsy', srcLabel: 'help.etsy.com'
+      },
+      {
+        id: 'payhip-commercial', level: 'caution', platform: 'Payhip',
+        when: function (s) { return s.commercial && s.platforms.indexOf('payhip') > -1; },
+        title: 'Payhip hands buyers personal-use terms by default',
+        body: 'Payhip\'s published seller terms (§6, last updated 19 February 2018) describe the buyer license it presents as personal, i.e. non-commercial use, and prohibit reproduction or distribution. If you grant commercial or client rights, say so explicitly in your own card.',
+        fix: 'Keep this card attached to the product page and mention in the description that commercial rights come from this card. For agency-scale rights, confirm with Payhip first.',
+        src: 'https://payhip.com/terms', srcLabel: 'payhip.com/terms'
+      },
+      {
+        id: 'notion-client', level: 'caution', platform: 'Notion Marketplace',
+        when: function (s) { return s.client && s.platforms.indexOf('notion') > -1; },
+        title: 'Client delivery is hard to exercise inside the Marketplace',
+        body: 'Paid templates are delivered by duplication into the buyer\'s own workspace, and with Restricted access locking a buyer cannot move the copy to another workspace. A "hand this to your client" right cannot be used as written there.',
+        fix: 'Sell agency rights outside the Marketplace (your own site or Gumroad/Payhip), and keep the Marketplace listing for single-workspace use.',
+        src: 'https://www.notion.com/help/template-gallery-guidelines-and-terms', srcLabel: 'notion.com/help'
+      },
+      {
+        id: 'notion-multi', level: 'caution', platform: 'Notion Marketplace',
+        when: function (s) { return s.platforms.indexOf('notion') > -1 && s.platforms.filter(function (p) { return p !== 'ownsite'; }).length > 1; },
+        title: 'Do not use the Marketplace to push sales elsewhere',
+        body: 'Paid templates "may not be offered through the Notion Marketplace as a mechanism to drive direct or off Notion Marketplace sales (through use of a discount code or otherwise)". Selling the same product on several stores is fine — cross-promoting from the listing is not.',
+        fix: 'Keep a separate copy and listing per store, and no "buy it cheaper on my site" codes in the Marketplace listing.',
+        src: 'https://www.notion.com/help/template-gallery-guidelines-and-terms', srcLabel: 'notion.com/help'
+      },
+      {
+        id: 'cm-license', level: 'info', platform: 'Creative Market',
+        when: function (s) { return s.platforms.indexOf('creativemarket') > -1; },
+        title: 'Creative Market grants its own licenses',
+        body: 'Creative Market sells under its standard Personal / Commercial / Extended licenses, and only optionally a shop-supplied license. This card is the plain-language summary; the platform license is what the buyer legally receives.',
+        fix: 'Link this card as a readable summary, and keep your tier wording consistent with the Creative Market license you offer.',
+        src: 'https://support.creativemarket.com/hc/en-us/articles/201252590-Shop-Owner-License-FAQ', srcLabel: 'support.creativemarket.com'
+      },
+      {
+        id: 'resale-ai', level: 'caution', platform: 'License',
+        when: function (s) { return s.resale && s.aiBan; },
+        title: 'Resale rights and the AI-training ban pull against each other',
+        body: 'When buyers may resell, they pass your terms on to their own customers. If the AI-training ban is not passed down, the first resale strips it; if it is, you are asking buyers to police a clause they cannot verify.',
+        fix: 'Keep the ban and say plainly that it travels with every copy, or drop it for this license and state that instead.',
+        src: '', srcLabel: ''
+      },
+      {
+        id: 'resale-nomodify', level: 'caution', platform: 'License',
+        when: function (s) { return s.resale && !s.modify; },
+        title: 'Resale without the right to edit is unusual',
+        body: 'Resale and PLR buyers almost always expect to rebrand and adapt. Granting resale while forbidding derivative works leaves buyers unable to use what they paid for.',
+        fix: 'Turn on edits and derivatives, or move to a plain commercial license.',
+        src: '', srcLabel: ''
+      },
+      {
+        id: 'client-seats', level: 'info', platform: 'License',
+        when: function (s) { return s.client && s.seats <= 1; },
+        title: 'One seat with client delivery',
+        body: 'Each client hand-off is a separate use. With a single seat, state whether every client project consumes a seat or the license covers unlimited client projects for one person.',
+        fix: 'Raise the seat count, or add a line to the version note: "unlimited client projects, one designer".',
+        src: '', srcLabel: ''
+      },
+      {
+        id: 'ownsite', level: 'info', platform: 'Your own site',
+        when: function (s) { return s.platforms.length === 1 && s.platforms.indexOf('ownsite') > -1; },
+        title: 'Your own checkout still has rules',
+        body: 'No marketplace terms apply, but your payment processor and host have their own acceptable-use lists — PayPal and Stripe both restrict resale-rights and "business opportunity" content in places.',
+        fix: 'Read your processor\'s restricted-business list before you sell resale rights directly.',
+        src: '', srcLabel: ''
+      },
+      {
+        id: 'setup-name', level: 'info', platform: 'Setup',
+        when: function (s) { return !(s.productName || '').trim(); },
+        title: 'Add the product name',
+        body: 'The name appears in the title, every permission line and the card ID.',
+        fix: 'Type it in step 1 — or press a preset to see a finished example.',
+        src: '', srcLabel: ''
+      },
+      {
+        id: 'setup-email', level: 'info', platform: 'Setup',
+        when: function (s) { return !(s.email || '').trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((s.email || '').trim()); },
+        title: 'Add a working support email',
+        body: 'Buyers need a way to ask for help, and stores expect the license to name one. It is also the address they will use for refunds and permission requests.',
+        fix: 'Use an address you actually read — a support alias rather than a personal inbox.',
+        src: '', srcLabel: ''
+      },
+      {
+        id: 'setup-date', level: 'info', platform: 'Setup',
+        when: function (s) { return !/^\d{4}-\d{2}-\d{2}$/.test(s.date || ''); },
+        title: 'Set the effective date',
+        body: 'The date is part of the version record. Gumroad asks sellers to keep the license "correct and current", and a dated version is the cheapest way to show it.',
+        fix: 'Pick today\'s date; change it only when the terms change.',
+        src: 'https://gumroad.com/terms', srcLabel: 'gumroad.com/terms'
+      }
+    ];
+  }
+
+  function evaluateRules(s) {
+    return ruleSet().filter(function (r) {
+      try { return r.when(s); } catch (e) { return false; }
+    });
+  }
+
+  function renderGuard() {
+    var issues = evaluateRules(state);
+    var order = { blocker: 0, caution: 1, info: 2 };
+    issues.sort(function (a, b) { return order[a.level] - order[b.level]; });
+
+    var b = issues.filter(function (i) { return i.level === 'blocker'; }).length;
+    var c = issues.filter(function (i) { return i.level === 'caution'; }).length;
+    var n = issues.filter(function (i) { return i.level === 'info'; }).length;
+
+    var guard = document.getElementById('guard');
+    var level = b ? 'blocker' : (c ? 'caution' : (n ? 'info' : 'ok'));
+    guard.setAttribute('data-level', level);
+
+    var sub = document.getElementById('guardSub');
+    if (b) sub.textContent = b + (b === 1 ? ' combination' : ' combinations') + ' would break a store\'s rules as written. Fix those before you publish.';
+    else if (c) sub.textContent = 'No outright ban, but ' + c + (c === 1 ? ' point needs' : ' points need') + ' a decision before you list.';
+    else if (n) sub.textContent = 'Your rights fit the stores you picked. ' + n + ' note' + (n === 1 ? '' : 's') + ' below for a sharper card.';
+    else sub.textContent = 'Your rights fit every store you picked. Nothing to fix.';
+
+    var counts = document.getElementById('guardCounts');
+    counts.innerHTML = '';
+    if (b) counts.appendChild(chip('b', b + ' blocker' + (b === 1 ? '' : 's')));
+    if (c) counts.appendChild(chip('c', c + ' caution' + (c === 1 ? '' : 's')));
+    if (n) counts.appendChild(chip('i', n + ' note' + (n === 1 ? '' : 's')));
+    if (!b && !c && !n) counts.appendChild(chip('o', 'All clear'));
+
+    var list = document.getElementById('issues');
+    list.innerHTML = '';
+    if (!issues.length) {
+      var ok = document.createElement('div');
+      ok.className = 'allclear';
+      ok.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7CF5C4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/></svg>'
+        + '<span>Nothing in your card contradicts the rules of the stores you selected. Publish with confidence — and re-read the store\'s policy page before a big launch, since these lists change without notice.</span>';
+      list.appendChild(ok);
+      return;
+    }
+
+    issues.forEach(function (it) {
+      var el = document.createElement('article');
+      el.className = 'issue ' + it.level[0];
+      var tagText = it.level === 'blocker' ? 'Blocker' : it.level === 'caution' ? 'Caution' : 'Note';
+      var h = '<span class="tag">' + tagText + '</span><div>';
+      h += '<div class="issue-t">' + esc(it.title) + ' <span class="plat">' + esc(it.platform) + '</span></div>';
+      h += '<p>' + esc(it.body) + '</p>';
+      h += '<p class="fix"><b>' + (it.level === 'blocker' ? 'Do this: ' : 'Suggested: ') + '</b>' + esc(it.fix) + '</p>';
+      if (it.src) h += '<div class="src"><a href="' + esc(it.src) + '" target="_blank" rel="noopener">' + esc(it.srcLabel) + ' ↗</a><span>checked ' + POLICY_DATE_LABEL + '</span></div>';
+      h += '</div>';
+      el.innerHTML = h;
+      list.appendChild(el);
+    });
+  }
+  function chip(kind, text) {
+    var s = document.createElement('span');
+    s.className = 'count ' + kind;
+    s.textContent = text;
+    return s;
+  }
+
+  /* =========================================================
+     Render outputs
+     ========================================================= */
+  function renderOutputs() {
+    document.getElementById('card').innerHTML = cardHTML(state);
+    var ex = document.getElementById('exportWrap');
+    if (activeTab !== 'card') ex.textContent = activeText();
+    renderGuard();
+    var hint = document.getElementById('tierHint');
+    var want = effectiveTier(state);
+    if (want !== state.tier) {
+      hint.classList.add('on');
+      hint.innerHTML = 'Your permissions add up to the <b>' + esc(tiersById(want).name) + '</b> tier. <button type="button" id="btnTierFix">Switch to it</button>';
+      var fix = document.getElementById('btnTierFix');
+      if (fix) fix.addEventListener('click', function () { setTier(want); });
+    } else {
+      hint.classList.remove('on');
+      hint.innerHTML = '';
+    }
+    var label = document.getElementById('copyLabel');
+    label.textContent = activeTab === 'card' ? 'Copy card text' : activeTab === 'markdown' ? 'Copy Markdown' : activeTab === 'html' ? 'Copy HTML' : 'Copy text';
+    document.getElementById('platsNote').textContent = state.platforms.length
+      ? 'Checked against ' + (function (n) {
+          return n + (n === 1 ? ' store rule' : ' store rules');
+        })(state.platforms.filter(function (p) { return p !== 'ownsite'; }).length)
+        + '. Every store applies its own rules on top of your license.'
+      : 'Pick at least one store so the guard can check your rights against its rules.';
+    save();
+  }
+
+  /* =========================================================
+     Form sync
+     ========================================================= */
+  var el = {};
+  function cacheEls() {
+    ['product', 'brand', 'email', 'version', 'date', 'type', 'url', 'seats', 'commercial', 'client', 'resale', 'modify', 'attribution', 'aiban', 'changenote'].forEach(function (k) {
+      el[k] = document.getElementById('f-' + k);
+    });
+  }
+
+  function buildForm() {
+    var p = document.getElementById('presets');
+    PRESETS.forEach(function (ps) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preset';
+      b.setAttribute('data-preset', ps.id);
+      b.innerHTML = '<span class="dot" aria-hidden="true"></span>' + esc(ps.label);
+      b.addEventListener('click', function () { applyPreset(ps.id); });
+      p.appendChild(b);
+    });
+
+    var sel = document.getElementById('f-type');
+    TYPES.forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t.id; o.textContent = t.label;
+      sel.appendChild(o);
+    });
+
+    var tiers = document.getElementById('tiers');
+    TIERS.forEach(function (t) {
+      var l = document.createElement('label');
+      l.className = 'tier';
+      l.innerHTML = '<input type="radio" name="tier" value="' + t.id + '">'
+        + '<span class="tname">' + esc(t.name) + (t.rec ? ' <span class="rec">popular</span>' : '') + '</span>'
+        + '<span class="tdesc">' + esc(t.desc) + '</span>';
+      l.querySelector('input').addEventListener('change', function () { setTier(t.id); });      tiers.appendChild(l);
+    });
+
+    var plats = document.getElementById('plats');
+    PLATFORMS.forEach(function (p2) {
+      var l = document.createElement('label');
+      l.className = 'plat';
+      l.innerHTML = '<input type="checkbox" value="' + p2.id + '">'
+        + '<span class="tick" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#052018" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></span>'
+        + esc(p2.name);
+      l.querySelector('input').addEventListener('change', function () {
+        var id = p2.id, on = this.checked;
+        this.closest('.plat').classList.toggle('on', on);
+        state.platforms = state.platforms.filter(function (x) { return x !== id; });
+        if (on) state.platforms.push(id);
+        renderOutputs();
+      });
+      plats.appendChild(l);
+    });
+
+    var srcBody = document.getElementById('srcBody');
+    SOURCES.forEach(function (sc) {
+      var d = document.createElement('div');
+      d.className = 'srcline';
+      d.innerHTML = '<b>' + esc(sc.name) + ' <em>· read ' + esc(sc.checked) + '</em></b><span>' + esc(sc.says) + '</span>'
+        + (sc.url ? '<a href="' + esc(sc.url) + '" target="_blank" rel="noopener">' + esc(sc.url) + ' ↗</a>' : '');
+      srcBody.appendChild(d);
+    });
+  }
+
+  function syncForm() {
+    el.product.value = state.productName;
+    el.brand.value = state.brand;
+    el.email.value = state.email;
+    el.version.value = state.version;
+    el.date.value = state.date;
+    el.type.value = state.type;
+    el.url.value = state.url;
+    el.seats.value = state.seats;
+    el.commercial.checked = state.commercial;
+    el.client.checked = state.client;
+    el.resale.checked = state.resale;
+    el.modify.checked = state.modify;
+    el.attribution.checked = state.attribution;
+    el.aiban.checked = state.aiBan;
+    el.changenote.value = state.changeNote;
+    var radio = document.querySelector('#tiers input[value="' + state.tier + '"]');
+    if (radio) radio.checked = true;
+    Array.prototype.forEach.call(document.querySelectorAll('#tiers .tier'), function (lab) {
+      var inp = lab.querySelector('input');
+      lab.classList.toggle('on', !!(inp && inp.checked));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#plats input'), function (inp) {
+      inp.checked = state.platforms.indexOf(inp.value) > -1;
+      inp.closest('.plat').classList.toggle('on', inp.checked);
+    });
+  }
+
+  function readForm() {
+    state.productName = el.product.value;
+    state.brand = el.brand.value;
+    state.email = el.email.value;
+    state.version = el.version.value;
+    state.date = el.date.value || state.date;
+    state.type = el.type.value;
+    state.url = el.url.value;
+    state.seats = clampSeats(el.seats.value);
+    state.commercial = el.commercial.checked;
+    state.client = el.client.checked;
+    state.resale = el.resale.checked;
+    state.modify = el.modify.checked;
+    state.attribution = el.attribution.checked;
+    state.aiBan = el.aiban.checked;
+    state.changeNote = el.changenote.value;
+  }
+
+  function setTier(id) {
+    state.tier = id;
+    var d = TIER_DEFAULTS[id];
+    Object.keys(d).forEach(function (k) { if (k !== 'seats') state[k] = d[k]; });
+    state.seats = d.seats;
+    syncForm();
+    renderOutputs();
+  }
+
+  function applyPreset(id) {
+    var ps = PRESETS.find(function (p) { return p.id === id; });
+    if (!ps) return;
+    var next = normalize(ps.state);
+    next.date = state.date || BASE.date;
+    state = next;
+    syncForm();
+    renderOutputs();
+    toast('Loaded “' + ps.label + '” sample');
+  }
+
+  function resetAll() {
+    var blank = clone(BASE);
+    blank.productName = '';
+    blank.platforms = [];
+    blank.date = new Date().toISOString().slice(0, 10);
+    state = blank;
+    try { localStorage.removeItem('licensecard.v1'); } catch (e) {}
+    syncForm();
+    renderOutputs();
+    toast('Cleared — start with your own product');
+  }
+
+  /* =========================================================
+     Tabs, copy, download, print
+     ========================================================= */
+  function selectTab(name) {
+    activeTab = name;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+      t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+    var cardWrap = document.getElementById('cardWrap');
+    var ex = document.getElementById('exportWrap');
+    if (name === 'card') {
+      cardWrap.classList.remove('hidden');
+      ex.classList.add('hidden');
+    } else {
+      cardWrap.classList.add('hidden');
+      ex.classList.remove('hidden');
+      ex.textContent = activeText();
+      ex.setAttribute('aria-label', name + ' output');
+    }
+    var label = document.getElementById('copyLabel');
+    label.textContent = name === 'card' ? 'Copy card text' : name === 'markdown' ? 'Copy Markdown' : name === 'html' ? 'Copy HTML' : 'Copy text';
+  }
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7CF5C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg><span>' + esc(msg) + '</span>';
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function copyText(text, label) {
+    var done = function (ok) {
+      if (ok) toast(label + ' copied to clipboard');
+      else toast('Copy blocked by the browser — select the text and press Ctrl/Cmd+C');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  function download() {
+    var name, text, mime;
+    if (activeTab === 'markdown') { name = 'license-card-' + slug(state.productName) + '.md'; text = markdown(state); mime = 'text/markdown'; }
+    else if (activeTab === 'html') { name = 'license-card-' + slug(state.productName) + '.html'; text = '<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(pName(state)) + ' — License</title></head>\n<body style="margin:0;padding:32px;background:#F7F5EF">\n' + htmlEmbed(state) + '\n</body>\n</html>\n'; mime = 'text/html'; }
+    else { name = 'license-card-' + slug(state.productName) + '.txt'; text = plain(state); mime = 'text/plain'; }
+    try {
+      var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      toast('Saved ' + name);
+    } catch (e) {
+      copyText(text, 'Text');
+    }
+  }
+  function slug(str) {
+    return ((str || 'license').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'license').slice(0, 48);
+  }
+
+  function shareLink() {
+    var base = location.href.split('#')[0];
+    return base + '#s=' + b64enc(JSON.stringify(state));
+  }
+
+  /* =========================================================
+     Wiring
+     ========================================================= */
+  function bind() {
+    ['product', 'brand', 'email', 'version', 'date', 'type', 'url', 'changenote'].forEach(function (k) {
+      el[k].addEventListener('input', function () { readForm(); renderOutputs(); });
+      el[k].addEventListener('change', function () { readForm(); renderOutputs(); });
+    });
+    el.seats.addEventListener('input', function () { readForm(); renderOutputs(); });
+    el.seats.addEventListener('blur', function () { el.seats.value = clampSeats(el.seats.value); });
+    ['commercial', 'client', 'resale', 'modify', 'attribution', 'aiban'].forEach(function (k) {
+      el[k].addEventListener('change', function () { readForm(); renderOutputs(); });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+      t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', function () {
+      var text = activeTab === 'card' ? plain(state) : activeText();
+      var name = activeTab === 'card' ? 'License card text' : activeTab === 'markdown' ? 'Markdown' : activeTab === 'html' ? 'HTML embed' : 'Plain text';
+      copyText(text, name);
+    });
+    document.getElementById('btnBadge').addEventListener('click', function () {
+      copyText(badgeHTML(state), 'Badge HTML');
+    });
+    document.getElementById('btnShare').addEventListener('click', function () {
+      copyText(shareLink(), 'Share link');
+    });
+    document.getElementById('btnDownload').addEventListener('click', download);
+    document.getElementById('btnPrint').addEventListener('click', function () {
+      if (activeTab !== 'card') selectTab('card');
+      window.print();
+    });
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+        if (activeTab !== 'card') selectTab('card');
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault(); download();
+      }
+    });
+
+    window.addEventListener('beforeprint', function () {
+      if (activeTab !== 'card') selectTab('card');
+    });
+  }
+
+  /* =========================================================
+     Boot
+     ========================================================= */
+  function boot() {
+    cacheEls();
+    buildForm();
+    var restored = load();
+    if (location.hash && location.hash.indexOf('#s=') === 0) {
+      // A shared link has been read; drop it from the address bar so later edits stick on reload.
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    if (restored) {
+      state = restored;
+    } else {
+      state = normalize(PRESETS[0].state);
+      var today = new Date();
+      state.date = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    }
+    syncForm();
+    bind();
+    selectTab('card');
+    renderOutputs();
+  }
+
+  // Public, read-only helpers (used by the QA script and by curious users in the console).
+  window.LicenseCard = {
+    get state() { return clone(state); },
+    markdown: function () { return markdown(state); },
+    html: function () { return htmlEmbed(state); },
+    text: function () { return plain(state); },
+    badge: function () { return badgeHTML(state); },
+    share: shareLink,
+    issues: function () { return evaluateRules(state).map(function (r) { return { id: r.id, level: r.level, platform: r.platform }; }); },
+    set: function (patch) {
+      var next = normalize(Object.assign({}, state, patch || {}));
+      state = next; syncForm(); renderOutputs();
+      return clone(state);
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
