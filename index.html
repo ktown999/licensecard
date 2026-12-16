@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LicenseCard — license cards for digital products</title>
 <meta name="description" content="Generate a plain-English license card (EULA) for your Notion template, Figma kit, prompt pack or code template. Platform conflict guard, ready-to-paste Markdown and HTML, print to PDF. Runs entirely in your browser.">
+<!-- Open Graph / Twitter Card -->
+<meta property="og:site_name" content="COREBRIDGE">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LicenseCard — a finished license card, in about a minute">
+<meta property="og:description" content="Plain-English license cards for Notion templates, Figma kits and prompt packs — with a warning when the rights you grant collide with the store you sell on. Runs offline.">
+<meta property="og:url" content="https://ktown999.github.io/licensecard/">
+<meta property="og:image" content="https://ktown999.github.io/licensecard/assets/og-licensecard.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LicenseCard: a finished license card for Second Brain OS with what you may and may not do.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LicenseCard — a finished license card, in about a minute">
+<meta name="twitter:description" content="Plain-English license cards for Notion templates, Figma kits and prompt packs, with a store-rule conflict guard. Markdown, HTML and PDF. Runs offline.">
+<meta name="twitter:image" content="https://ktown999.github.io/licensecard/assets/og-licensecard.png">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1017'/%3E%3Cpath d='M16 6l8 3.4v6.6c0 4.9-3.3 8.4-8 10-4.7-1.6-8-5.1-8-10V9.4L16 6z' fill='none' stroke='%237CF5C4' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -348,6 +363,28 @@ footer.site b{color:var(--ink-2);font-weight:600}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast svg{flex:none}
 
+/* ---------- free starter pack / Pro packs ---------- */
+.upsell{padding:6px 0 60px}
+.upsell .head{display:flex;align-items:baseline;gap:10px 16px;flex-wrap:wrap;margin:0 0 18px}
+.upsell .head h2{font-size:21px;margin:0;letter-spacing:-.012em;color:var(--ink)}
+.upsell .head p{margin:0;font-size:13.4px;color:var(--ink-3)}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.offer{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;display:flex;flex-direction:column}
+.offer.pro{border-color:var(--accent-dim);background:linear-gradient(158deg,rgba(124,245,196,.09),rgba(124,245,196,.015) 58%),var(--panel)}
+.offer .kicker{font-size:10.8px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3)}
+.offer.pro .kicker{color:var(--accent)}
+.offer .price{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:9px 0 0}
+.offer .price b{font-size:31px;font-weight:700;letter-spacing:-.025em;color:var(--ink);line-height:1.1}
+.offer .price span{font-size:12.4px;color:var(--ink-3)}
+.offer p.desc{margin:10px 0 15px;font-size:13.3px;line-height:1.58;color:var(--ink-2)}
+.offer ul{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:7px}
+.offer li{display:flex;gap:8px;align-items:flex-start;font-size:12.9px;line-height:1.45;color:var(--ink-2)}
+.offer li .tick{flex:none;color:var(--accent);font-weight:700;line-height:1.4}
+.offer .btn{justify-content:center;text-align:center;margin-top:auto;text-decoration:none}
+.offer .fine{margin:11px 0 0;font-size:11.4px;line-height:1.5;color:var(--ink-3)}
+.offer .fine a{color:var(--ink-2)}
+@media (max-width:860px){.offers{grid-template-columns:1fr}}
+
 /* util */
 .hidden{display:none !important}
 
@@ -356,7 +393,7 @@ footer.site b{color:var(--ink-2);font-weight:600}
   @page{size:A4;margin:12mm}
   html,body{background:#fff !important;color:#000}
   body::before{display:none}
-  .appbar,.hero,.guardwrap,.builder,.toolbar,.sources,footer.site,.toast,.skip{display:none !important}
+  .appbar,.hero,.guardwrap,.builder,.toolbar,.sources,footer.site,.toast,.skip,.upsell{display:none !important}
   .wrap{padding:0 !important;max-width:none !important}
   .grid{display:block !important;padding:0 !important;margin:0 !important}
   .right{display:block !important}
@@ -605,6 +642,44 @@ footer.site b{color:var(--ink-2);font-weight:600}
       </details>
     </div>
   </div>
+
+  <!-- ================= FREE STARTER PACK + PRO CTA ================= -->
+  <section class="wrap upsell" id="packs" aria-label="Free starter pack and LicenseCard Pro">
+    <div class="head">
+      <h2>Two packs, one builder.</h2>
+      <p>The builder above stays free with no account. The packs are the ready-made cards you can paste today.</p>
+    </div>
+    <div class="offers">
+
+      <div class="offer free">
+        <div class="kicker">Free starter pack · $0</div>
+        <div class="price"><b>$0</b><span>free forever · no account · no email</span></div>
+        <p class="desc">Three finished cards — a Notion template, a Figma UI kit and an AI prompt pack — written whole for this launch and checked against the stores' rules on 15 December 2026. The same text a paying customer receives.</p>
+        <ul>
+          <li><span class="tick">✓</span> Cards 01–03 with the platform notes for each store</li>
+          <li><span class="tick">✓</span> The five fields to swap, marked on every card</li>
+          <li><span class="tick">✓</span> One printable page, text you can paste anywhere</li>
+        </ul>
+        <a class="btn" href="starter-pack.html">Open the free starter pack</a>
+        <p class="fine">No sign-up, no email, nothing locked. Card 03 also shows why Etsy refuses a plain prompt pack.</p>
+      </div>
+
+      <div class="offer pro">
+        <div class="kicker">LicenseCard Pro · earlybird</div>
+        <div class="price"><b>$7</b><span>first 30 creators · then $12, then $19</span></div>
+        <p class="desc">The other eleven cards, the seven-store policy cheat sheet, white-label output with your logo, and five saved client slots. The pack is identical at every price — the earlybird price is a coupon, not a smaller pack.</p>
+        <ul>
+          <li><span class="tick">✓</span> 14 cards: code, LUTs, icons, fonts, courses, 3D, audio and more</li>
+          <li><span class="tick">✓</span> Seven-store policy cheat sheet, on screen and in print</li>
+          <li><span class="tick">✓</span> White-label card builder with your logo and five client slots</li>
+          <li><span class="tick">✓</span> 7-day money-back guarantee, no reason needed</li>
+        </ul>
+        <a class="btn primary" id="ctaPro" data-checkout="pro_early" href="mailto:bridgeco31@gmail.com?subject=LicenseCard%20Pro%20%E2%80%94%20%247%20earlybird%20pack&amp;body=Hi%20COREBRIDGE%2C%0A%0AI%20would%20like%20to%20reserve%20LicenseCard%20Pro%20at%20the%20%247%20earlybird%20price.%0A%0AWhat%20I%20sell%3A%20%0AWhere%20I%20list%20it%3A%20%0A%0AThanks">Reserve the $7 earlybird pack</a>
+        <p class="fine" id="proCheckoutNote">The checkout page is being wired. Until it is live, this button opens your mail app: a reply reserves the $7 price for you, and no payment is taken here.</p>
+      </div>
+
+    </div>
+  </section>
 </main>
 
 <footer class="site">
@@ -612,6 +687,7 @@ footer.site b{color:var(--ink-2);font-weight:600}
     <b>LicenseCard v1.0</b>
     <span>Plain-language license templates. Not legal advice — read your store's terms before you list.</span>
     <span style="margin-left:auto">Everything you type stays in this browser.</span>
+    <span>Operated by COREBRIDGE · bridgeco31@gmail.com</span>
   </div>
 </footer>
 
@@ -1168,6 +1244,22 @@ footer.site b{color:var(--ink-2);font-weight:600}
     return h;
   }
 
+  /* The head title of the exported file is assembled from parts on purpose.
+     Written literally inside this inline script, it showed up in the page
+     source as a second title element and read as template code to validators
+     and scrapers. Keep the tag name split. */
+  function titleTag(text) {
+    return '<' + 'title>' + text + '<' + '/title' + '>';
+  }
+
+  function htmlDocument(s) {
+    return '<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="utf-8">'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+      + titleTag(esc(pName(s)) + ' — License')
+      + '</head>\n<body style="margin:0;padding:32px;background:#F7F5EF">\n'
+      + htmlEmbed(s) + '\n</body>\n</html>\n';
+  }
+
   function safeUrl(u) {
     var v = (u || '').trim();
     return /^https?:\/\/[^\s]+$/i.test(v) ? v : '';
@@ -1652,7 +1744,7 @@ footer.site b{color:var(--ink-2);font-weight:600}
   function download() {
     var name, text, mime;
     if (activeTab === 'markdown') { name = 'license-card-' + slug(state.productName) + '.md'; text = markdown(state); mime = 'text/markdown'; }
-    else if (activeTab === 'html') { name = 'license-card-' + slug(state.productName) + '.html'; text = '<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(pName(state)) + ' — License</title></head>\n<body style="margin:0;padding:32px;background:#F7F5EF">\n' + htmlEmbed(state) + '\n</body>\n</html>\n'; mime = 'text/html'; }
+    else if (activeTab === 'html') { name = 'license-card-' + slug(state.productName) + '.html'; text = htmlDocument(state); mime = 'text/html'; }
     else { name = 'license-card-' + slug(state.productName) + '.txt'; text = plain(state); mime = 'text/plain'; }
     try {
       var blob = new Blob([text], { type: mime + ';charset=utf-8' });
@@ -1769,6 +1861,28 @@ footer.site b{color:var(--ink-2);font-weight:600}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+
+<!-- Checkout slots: paste the Polar checkout URLs below when the payment page is live.
+     Until then the buttons fall back to the mailto address in their href, and the note stays visible. -->
+<script>
+(function () {
+  'use strict';
+  var CHECKOUT = {
+    pro_early: '',   /* e.g. 'https://buy.polar.sh/...' — LicenseCard Pro, $7 earlybird */
+    pro_agency: ''   /* e.g. 'https://buy.polar.sh/...' — Pro + Agency, $15 earlybird */
+  };
+  var slots = document.querySelectorAll('[data-checkout]');
+  Array.prototype.forEach.call(slots, function (el) {
+    var url = CHECKOUT[el.getAttribute('data-checkout')];
+    if (!url) return;
+    el.setAttribute('href', url);
+    el.setAttribute('target', '_blank');
+    el.setAttribute('rel', 'noopener');
+    var note = document.getElementById('proCheckoutNote');
+    if (note) note.hidden = true;
+  });
 })();
 </script>
 </body>

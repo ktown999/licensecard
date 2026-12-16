@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LicenseCard — Free Starter Pack (3 license cards, free forever)</title>
+<meta name="description" content="Three finished license cards — a Notion template, a Figma UI kit and an AI prompt pack — free forever, the same text paying customers get. Built by COREBRIDGE.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1017'/%3E%3Cpath d='M16 6l8 3.4v6.6c0 4.9-3.3 8.4-8 10-4.7-1.6-8-5.1-8-10V9.4L16 6z' fill='none' stroke='%237CF5C4' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:site_name" content="COREBRIDGE">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LicenseCard — Free Starter Pack">
+<meta property="og:description" content="Three finished license cards — Notion template, Figma UI kit, AI prompt pack — free forever, the same text paying customers get.">
+<meta property="og:url" content="https://ktown999.github.io/licensecard/starter-pack.html">
+<meta property="og:image" content="https://ktown999.github.io/licensecard/assets/og-licensecard.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LicenseCard — Free Starter Pack">
+<meta name="twitter:description" content="Three finished license cards — Notion template, Figma UI kit, AI prompt pack — free forever.">
+<meta name="twitter:image" content="https://ktown999.github.io/licensecard/assets/og-licensecard.png">
+<style>
+:root{
+  --bg:#070A0E; --panel:#0E141B; --line:#1D2732; --line-2:#2A3844;
+  --ink:#E9EFF5; --ink-2:#A9B6C4; --ink-3:#6F7E8B;
+  --accent:#7CF5C4; --accent-dim:#2C6E55;
+  --paper:#FBFAF6; --paper-line:#E2DDD1; --p-ink:#16181C; --p-ink-2:#4C525A; --p-ink-3:#7B8189;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 var(--sans);
+  background-image:radial-gradient(900px 480px at 12% -10%,rgba(124,245,196,.10),transparent 65%)}
+a{color:var(--accent)}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+header.bar{position:sticky;top:0;z-index:20;background:rgba(7,10,14,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.brand .cb{font-size:10.5px;letter-spacing:.18em;color:var(--ink-3);font-weight:600;padding:3px 7px;border:1px solid var(--line-2);border-radius:6px}
+.brand .sp{color:var(--line-2);font-weight:400}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:600;
+  text-decoration:none;border:1px solid var(--line-2);color:var(--ink);background:transparent;white-space:nowrap}
+.btn:hover{border-color:var(--accent-dim);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#052018}
+.btn.primary:hover{background:#98f8d4;color:#052018}
+.hero{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-size:38px;line-height:1.12;letter-spacing:-.022em;margin:12px 0 0;font-weight:700}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lede{color:var(--ink-2);font-size:17px;margin:14px 0 26px;max-width:700px}
+main.doc{padding:34px 0 60px}
+.doc h1{font-size:27px;line-height:1.2;margin:38px 0 10px;letter-spacing:-.015em;padding-top:18px;border-top:1px solid var(--line)}
+.doc h1:first-child{border-top:0;padding-top:0;margin-top:0}
+.doc h2{font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:var(--ink)}
+.doc h3{font-size:15px;margin:22px 0 8px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.doc h4{font-size:14.5px;margin:18px 0 6px}
+.doc p{margin:0 0 12px;color:var(--ink-2)}
+.doc p.lede{color:var(--ink);font-size:16.5px}
+.doc strong{color:var(--ink)}
+.doc ul,.doc ol{margin:0 0 14px;padding-left:22px;color:var(--ink-2)}
+.doc li{margin:0 0 6px}
+.doc li::marker{color:var(--accent-dim)}
+.doc hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+.doc blockquote{margin:16px 0;padding:12px 16px;border-left:2px solid var(--accent-dim);background:var(--panel);border-radius:0 8px 8px 0}
+.doc blockquote p{margin:0;color:var(--ink-2);font-size:14.5px}
+.doc code{font-family:var(--mono);font-size:.86em;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--accent)}
+.doc pre.code{background:var(--paper);color:var(--p-ink);border:1px solid var(--paper-line);border-radius:12px;padding:22px 24px;
+  overflow-x:auto;font-size:13px;line-height:1.6;margin:6px 0 20px;white-space:pre-wrap;word-break:break-word}
+.doc pre.code code{background:none;border:0;padding:0;color:inherit;font-size:inherit;font-family:var(--mono)}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.doc th,.doc td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+.doc th{background:#101923;color:var(--ink);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.doc tr:last-child td{border-bottom:0}
+.doc td strong{color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:36px 0 0;
+  padding:22px 24px;background:var(--panel);border:1px solid var(--line-2);border-radius:14px}
+.cta h2{margin:0;font-size:18px}
+.cta p{margin:6px 0 0;font-size:14px;color:var(--ink-2);max-width:520px}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;font-size:12.5px;color:var(--ink-3)}
+footer.site .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+footer.site a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
+@media print{
+  body{background:#fff;color:#16181C;background-image:none}
+  header.bar,.cta,footer.site .print-hide{display:none}
+  .wrap{max-width:none;padding:0}
+  .hero{border-bottom:0;padding-top:0}
+  .hero h1,.doc h1,.doc h2,.doc h3,.doc strong,.doc td strong{color:#16181C}
+  .hero p.lede,.doc p,.doc li,.doc td,.doc th{color:#33383D}
+  .doc pre.code{background:#FBFAF6;border-color:#DDD7CB;color:#16181C;page-break-inside:avoid}
+  .doc table{background:#fff;border-color:#DDD7CB}
+  .doc th{background:#F2EFE7;color:#16181C}
+  .doc h1{page-break-after:avoid}
+}
+@media (max-width:640px){
+  .hero h1{font-size:29px}
+  .doc pre.code{padding:16px 14px;font-size:12.2px}
+  .bar-in .btn span.lbl{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="index.html"><span class="cb">COREBRIDGE</span><span class="sp">/</span>LicenseCard<span class="sp">/</span><span style="color:var(--accent)">Free Starter Pack</span></a>
+    <div class="spacer"></div>
+    <a class="btn" href="index.html">Open the builder</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Free forever · no account · no email required</div>
+    <h1>Three license cards.<br><em>The same text paying customers get.</em></h1>
+    <p class="lede">Cards 01–03 of the fourteen-card pack: a Notion template license, a Figma UI kit license and an AI prompt pack license. Paste-ready English, store rules checked on 15 December 2026. Print this page or copy the text out of each card.</p>
+    <div class="cta" style="margin:0 0 26px">
+      <div>
+        <h2>Want the other eleven cards?</h2>
+        <p>LicenseCard Pro adds cards 04–14, the seven-store policy cheat sheet, white-label output with your logo and five saved client slots. $7 for the first 30 creators, then $12, then $19. 7-day money-back, no reason needed.</p>
+      </div>
+      <a class="btn primary" href="mailto:bridgeco31@gmail.com?subject=LicenseCard%20Pro%20%E2%80%94%20%247%20earlybird%20pack">Reserve the $7 earlybird pack</a>
+    </div>
+  </div>
+</div>
+
+<main class="wrap doc">
+<p>This is not a demo and it does not expire. It is the first three cards from the fourteen-card Pro pack, given away whole — the same text a paying customer receives, with the same platform notes.</p>
+<p>Free forever. The builder itself (<code>index.html</code>) is also the full tool, with no feature locked. What Pro adds is the rest of the cards, the seven-store cheat sheet, white-label output and the quarterly policy update — not access.</p>
+<p>Nothing here is legal advice. It is plain-language contract text built from common commercial practice, and the store rules behind the warnings change without notice.</p>
+<hr>
+<h2>What is in this pack</h2>
+<table><thead><tr>
+<th>Card</th>
+<th>Category</th>
+<th>Why it is here</th>
+</tr></thead><tbody>
+<tr><td>01</td><td>Notion template</td><td>The category with the most sellers and the most reposted files</td></tr>
+<tr><td>02</td><td>Figma UI kit</td><td>The category where "client work" and "resale" get confused most</td></tr>
+<tr><td>03</td><td>AI prompt pack</td><td>The category a major store (Etsy) refuses outright</td></tr>
+</tbody></table>
+<p>The nine cards not included here, in the Pro pack: code / SaaS boilerplate, video LUT &amp; Lightroom presets, Canva social kit, icon &amp; illustration pack, font &amp; typeface, Obsidian / PKM vault, Framer / Webflow template, audio &amp; SFX pack, 3D / Blender asset — plus two launch-bonus cards (spreadsheet template, course &amp; membership).</p>
+<hr>
+<h2>How to use this in 60 seconds</h2>
+<ol>
+<li>Pick the card closest to what you sell.</li>
+<li>Swap the five marked fields (◆) and every occurrence of the example product name.</li>
+<li>Paste the whole card into your product page, your Notion page, your README, or a PDF you attach to the files.</li>
+<li>Read the <strong>platform notes</strong> under the card before you list — those are the parts a store can act on.</li>
+<li>Change the version line whenever the terms change, not the date alone. That single line is what shows the license is current.</li>
+</ol>
+<h2>The five fields</h2>
+<table><thead><tr>
+<th>Field</th>
+<th>Example</th>
+<th>Where it appears</th>
+</tr></thead><tbody>
+<tr><td>Product name</td><td>Second Brain OS</td><td>Title, and inside the permission lines</td></tr>
+<tr><td>Creator / brand</td><td>Nora Studio</td><td>Metadata, credit line, copyright line</td></tr>
+<tr><td>Support email</td><td>hi@norastudio.co</td><td>"Support and updates"</td></tr>
+<tr><td>Version</td><td>1.2</td><td>Tagline, metadata, version record</td></tr>
+<tr><td>Effective date</td><td>15 December 2026</td><td>Metadata, version record</td></tr>
+</tbody></table>
+<h2>The tier these cards are written for</h2>
+<table><thead><tr>
+<th></th>
+<th>Commercial + Client/Agency</th>
+</tr></thead><tbody>
+<tr><td>Use in paid work</td><td>Yes</td></tr>
+<tr><td>Use in client projects</td><td>Yes — the client receives the finished work with the same rights, minus resale</td></tr>
+<tr><td>Seats</td><td>Stated per card (1–5)</td></tr>
+<tr><td>Resale / PLR / MRR</td><td><strong>No</strong> — grant it and you break Gumroad, Lemon Squeezy, Etsy, Notion Marketplace and Creative Market rules at once</td></tr>
+<tr><td>Sub-licensing the source files</td><td>No</td></tr>
+<tr><td>Attribution</td><td>Not required, except where the card says otherwise</td></tr>
+<tr><td>Duration</td><td>Runs while the buyer follows it; ends on breach</td></tr>
+</tbody></table>
+<p>If you actually want to sell resale rights, you are selling a different product: your own site, your own checkout, and you read your payment processor's restricted-business list first. No card in this file grants it.</p>
+<hr>
+<h2>01 · Notion template</h2>
+<p><strong>Swap five things:</strong> Second Brain OS → your product · Nora Studio → your brand · hi@norastudio.co → your support address · 1.2 → your version · 15 December 2026 → today's date.</p>
+<pre class="code" class="lang-md"><code># Second Brain OS — License
+
+**Commercial + Client/Agency license · 1 seat · commercial use · client delivery · no resale · no AI training**
+
+|  |  |
+|---|---|
+| Issued by | Nora Studio ◆ |
+| Product | Notion template |
+| Version | 1.2 ◆ |
+| Effective | 15 December 2026 ◆ |
+| Sold on | Gumroad, Notion Marketplace |
+| Card ID | SBO-1.2-20261215 |
+
+## What you may do
+
+- Duplicate Second Brain OS into your own Notion workspace and keep it there for as long as you like.
+- Use it in personal projects and in work that earns you money.
+- Edit it freely: rename pages, change properties, add or remove databases, restyle views, restructure the system.
+- Use it in client work. One duplicated workspace per client project is included; your client may use that copy for their business but may not duplicate it onward or resell it.
+- Keep one backup copy of the page for your own archive.
+
+## What you may not do
+
+- No resale or redistribution. You may not sell, share, gift or bundle the template or its duplicate link, free or paid, including as PLR, MRR or part of a template pack. A renamed or heavily edited version is still covered by this rule.
+- Do not publish the template, or a version of it, on the Notion Marketplace, a template gallery, Gumroad, Etsy, or a Discord or forum freebie list. Reposting work bought from another creator is the exact thing the Notion Marketplace prohibits.
+- Do not use it as the base of a template you sell or give away, whether or not you change the name.
+- No seat sharing. A second person in your team needs their own copy; client projects are the exception above.
+- No authorship claim. Copyright in the template, its structure and its written content stays with Nora Studio.
+- No AI training. You may not use the template&#x27;s text or structure as training data, and you may not feed it to a tool to generate a competing template.
+
+## Credit
+
+No credit is required. You may not present the template, the system or its written content as your own original design.
+
+## Support and updates
+
+Broken links, database structure, formula issues and license requests: hi@norastudio.co. Updates to version 1.2 are included while 1.2 is current. If Notion changes how a feature works, you receive a corrected version, not a refund.
+
+## Term
+
+This license lasts for as long as you follow it. It ends if you break these terms; when it ends, delete your copies of the template and of anything built from it.
+
+## Version record
+
+Version 1.2 · effective 15 December 2026 · card ID SBO-1.2-20261215. Changes in this version: client-delivery wording tightened; one backup copy allowed.
+
+&gt; Sold through Gumroad and the Notion Marketplace. Those stores&#x27; own terms apply as well as this card. Paid Marketplace templates are delivered by duplication into the buyer&#x27;s workspace, so the duplicate link is the delivery mechanism and must not be published.</code></pre>
+<p><strong>Platform notes</strong></p>
+<ul>
+<li><strong>Notion Marketplace</strong> — paid templates need approval, must be priced in USD and sold as standalone pages, and the listing may not be used to push sales off-platform (discount codes included). "Reposting of content or work, in whole or in part, purchased from other creators is strictly prohibited."</li>
+<li><strong>The duplicate link is the weak point.</strong> A "duplicate as template" link can be forwarded without limit. Keep it inside the purchase flow, never on a public page.</li>
+<li><strong>Gumroad §6.7 / §6.9(c)</strong> — you supply the end-user terms Gumroad presents to each buyer as a binding contract, and you warrant they are "correct and current". That is what the version line is for.</li>
+<li><strong>Gumroad prohibited list</strong> — no PLR/MRR, and no "AI services" (selling access to AI tools). A template that includes prompts is fine; selling access to a chatbot is not.</li>
+<li><strong>Etsy</strong> — allowed if you designed it, but a poor fit: buyers there expect a file, and a Notion system they cannot inspect before buying converts badly.</li>
+</ul>
+<hr>
+<h2>02 · Figma UI kit</h2>
+<p><strong>Swap five things:</strong> Nimbus UI Kit → your product · Pixelforge → your brand · support@pixelforge.design → your support address · 2.0 → your version · 15 December 2026 → today's date.</p>
+<pre class="code" class="lang-md"><code># Nimbus UI Kit — License
+
+**Commercial + Client/Agency license · up to 3 seats · commercial use · client delivery · no resale · no AI training**
+
+|  |  |
+|---|---|
+| Issued by | Pixelforge ◆ |
+| Product | Figma UI kit |
+| Version | 2.0 ◆ |
+| Effective | 15 December 2026 ◆ |
+| Sold on | Gumroad, pixelforge.design |
+| Card ID | NIM-2.0-20261215 |
+
+## What you may do
+
+- Use the components, styles and variables in unlimited personal and commercial design projects, for your own brand or a paying client.
+- Edit, restyle, detach and rebuild the components; reorganise the file however your workflow needs.
+- Hand finished designs, prototypes and design files built with the kit to your client as part of the work they paid for. Your client may use those designs for their business; they may not resell the kit itself or pass it to another agency.
+- Up to 3 people in one team or organisation may use one licence.
+- Publish screenshots of your work made with the kit in a portfolio or case study.
+
+## What you may not do
+
+- No resale or redistribution. You may not sell, share, publish or bundle the .fig file, the components, or a library exported from them, including as part of a UI kit, a course, or a &quot;design system&quot; product.
+- Do not publish the kit, or a derivative of it, to the Figma Community, a shared team library open to the public, GitHub, or any freebie list.
+- Do not use it as the base of a kit, template or design system that you sell or give away, even if every component is renamed and restyled.
+- No sub-licensing. Your client&#x27;s rights cover the deliverables, not the source kit.
+- No authorship claim. Copyright in the kit, its component structure and its documentation stays with Pixelforge.
+- No AI training. You may not use the files, components or documentation as training data, or feed them to a tool to generate a competing kit.
+- Do not redistribute any third-party assets included in the file beyond the terms of their own licences; the kit ships with an ATTRIBUTION file listing them.
+
+## Credit
+
+No credit is required. You may not present the kit or its components as your own original work.
+
+## Support and updates
+
+File errors, missing components, Figma version problems and license requests: support@pixelforge.design. Updates to version 2.0 are included while 2.0 is current.
+
+## Term
+
+This license lasts for as long as you follow it. It ends if you break these terms; when it ends, delete your copies of the kit and of anything built from it.
+
+## Version record
+
+Version 2.0 · effective 15 December 2026 · card ID NIM-2.0-20261215. Changes in this version: variables support added; seats raised from 2 to 3; client-delivery clause added.
+
+&gt; Sold through Gumroad and pixelforge.design. Those stores&#x27; own terms apply as well as this card. Resale rights are not granted and cannot be granted on Gumroad.</code></pre>
+<p><strong>Platform notes</strong></p>
+<ul>
+<li><strong>Gumroad</strong> — the EULA you attach is what Gumroad presents as the binding contract (§6.7) and you warrant it stays current (§6.9(c)). Gumroad also bans reselling PLR products outright.</li>
+<li><strong>Figma Community</strong> — publishing a resource there puts it under Figma's own community terms and makes it duplicable by anyone. A paid kit and a community file cannot be the same file.</li>
+<li><strong>One licence is one team, not one company.</strong> Say "3 seats" in the listing, or agencies will assume five designers are covered.</li>
+<li><strong>Client delivery bites on agencies</strong>: the client may own the deliverables, never the kit. State it in the listing, not only in the card.</li>
+<li><strong>Creative Market and Etsy</strong> both require the assets to be your own work, including any icon set or illustration bundled into the kit.</li>
+</ul>
+<hr>
+<h2>03 · AI prompt pack</h2>
+<p><strong>Swap five things:</strong> Prompt Vault · 120 prompts → your product · Maker Lab → your brand · hello@makerlab.io → your support address · 1.0 → your version · 15 December 2026 → today's date.</p>
+<pre class="code" class="lang-md"><code># Prompt Vault · 120 prompts — License
+
+**Commercial + Client/Agency license · 1 seat · unlimited outputs · client delivery · no resale · no prompt-text training**
+
+|  |  |
+|---|---|
+| Issued by | Maker Lab ◆ |
+| Product | AI prompt pack |
+| Version | 1.0 ◆ |
+| Effective | 15 December 2026 ◆ |
+| Sold on | Gumroad, makerlab.io |
+| Card ID | PV-1.0-20261215 |
+
+## What you may do
+
+- Run every prompt in this pack through any AI tool you have access to, as often as you like, on any paid plan or free tier you hold.
+- Copy, rewrite and adapt the prompts for your own use, including shortening, merging and translating them.
+- Use the outputs commercially: publish them, sell them, put them in client deliverables, run them inside your own business.
+- Use the pack in client work and hand the outputs to your client as part of what they paid for.
+- Share the occasional output freely; outputs are yours, subject to the terms of whichever AI provider produced them.
+
+## What you may not do
+
+- No resale or redistribution of the prompt text. You may not sell, share, publish, translate or bundle the prompts themselves, free or paid, including as a prompt pack, a Notion database, a course resource, a members-area download or a &quot;1,000 prompts&quot; list.
+- Do not repackage the prompts into a product of your own, even heavily edited, and do not publish them on a public page, repository or social post.
+- Do not use the prompts to build or populate a competing prompt library or prompt marketplace.
+- No AI training on the prompt text. Using a prompt with a model is the point of this licence; including the prompts in a dataset used to train or fine-tune a model is not permitted.
+- No seat sharing. One person per licence; teams buy one per person.
+- No authorship claim. Copyright in the prompt text, its structure and its documentation stays with Maker Lab. You own your outputs, not the prompts.
+
+## Credit
+
+No credit is required. You may not present the prompt pack, or a lightly edited version of it, as your own original work.
+
+## Support and updates
+
+Broken prompts, model-version drift and license requests: hello@makerlab.io. Updates to version 1.0 are included while 1.0 is current. Model behaviour changes without notice; the pack is maintained for the models it names.
+
+## Term
+
+This license lasts for as long as you follow it. It ends if you break these terms; when it ends, delete your copies of the prompts and of anything built from them.
+
+## Version record
+
+Version 1.0 · effective 15 December 2026 · card ID PV-1.0-20261215. Changes in this version: first release; outputs ownership clarified; training ban limited to the prompt text.
+
+&gt; Sold through Gumroad and makerlab.io. Those stores&#x27; own terms apply as well as this card. This pack is not a service and not access to an AI tool; you supply your own model access.</code></pre>
+<p><strong>Platform notes</strong></p>
+<ul>
+<li><strong>Etsy does not accept AI prompt bundles.</strong> Its Creativity Standards list "AI prompt bundles" among the things that do not qualify as a seller's own design, next to bot-generated content and AI-generated functional instructions. Selling this pack on Etsy is a policy problem, not a marketing one.</li>
+<li><strong>Gumroad</strong> bans "AI services … selling access to AI tools, chatbots, image or content generation services". A prompt pack is a document, not access — but never sell "credits" or "chat with our bot" alongside it.</li>
+<li><strong>Payhip and Lemon Squeezy</strong> both accept it as a digital download, and both require that you hold the rights to what you sell. If any prompt was copied from another creator, this pack is the problem.</li>
+<li><strong>Fiverr</strong> — a gig must be a service performed per order, not a file. "I will send you 120 prompts" is a product and sits outside the marketplace; "I will write 20 custom prompts for your brand" is a service and is fine.</li>
+<li><strong>Disclose AI use where the store asks.</strong> Etsy requires disclosure for seller-prompted AI creations; a prompt pack sold elsewhere should still say plainly what it is.</li>
+</ul>
+<hr>
+<h2>Where the other nine cards are</h2>
+<p>The Pro pack has fourteen cards (twelve categories plus two launch-bonus cards), the seven-store policy cheat sheet as HTML and print-ready PDF, white-label output with your own logo, and a quarterly update whenever a store changes its rules.</p>
+<p>If you found this pack useful, the honest ask is this: use it, and if something in it is wrong or missing, tell us. [product link]</p>
+<p><strong>Not legal advice. Policies dated 15 December 2026 — re-read the linked store page before a large launch.</strong></p>
+<hr>
+<p><strong>LicenseCard — Free Starter Pack</strong> · Operated by COREBRIDGE · bridgeco31@gmail.com</p>
+</main>
+
+<footer class="site">
+  <div class="wrap row">
+    <b style="color:var(--ink-2)">LicenseCard Free Starter Pack · v1.1 · 15 December 2026</b>
+    <span class="print-hide">Nothing here is legal advice — read your store's terms before you list.</span>
+    <span class="print-hide">Operated by COREBRIDGE · <a href="mailto:bridgeco31@gmail.com">bridgeco31@gmail.com</a></span>
+    <span class="print-hide" style="margin-left:auto"><a href="index.html">Builder</a> · <a href="https://ktown999.github.io/licensecard/">licensecard</a></span>
+  </div>
+</footer>
+</body>
+</html>
